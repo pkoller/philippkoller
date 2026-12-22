@@ -1,28 +1,21 @@
 // Erzeugt das HTML der Seite aus Konfiguration und Statistik.
 
+import { heightAt, toPeaks } from "../src/profile.js";
+
 const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 const esc = (text) => String(text).replace(/[&<>"]/g, (char) => ESCAPES[char]);
 
 const number = new Intl.NumberFormat("de-AT");
 const day = new Intl.DateTimeFormat("de-AT", { dateStyle: "medium", timeZone: "Europe/Vienna" });
 
-/**
- * Höhenprofil eines Projekts: jede Datei eine Spitze, je mehr Verzweigungen, desto höher.
- * Die Wurzel hält kleine Dateien neben großen sichtbar.
- */
+/** Höhenprofil eines Projekts: jede Datei eine Spitze, je mehr Verzweigungen, desto höher. */
 export function ridgePath(profile, { width, baseline, height, peak }) {
   const steps = 240;
-  const spread = profile.length;
-  const sigma = 0.24 / Math.max(spread, 5);
+  const peaks = toPeaks(profile.map((file) => file.decisions), peak);
   const points = [];
   for (let step = 0; step <= steps; step++) {
     const x = step / steps;
-    let y = 0;
-    profile.forEach((file, index) => {
-      const center = 0.12 + (0.76 * (index + 0.5)) / spread;
-      y += Math.sqrt(file.decisions / peak) * Math.exp(-((x - center) ** 2) / (2 * sigma ** 2));
-    });
-    points.push(`${(x * width).toFixed(1)} ${(baseline - Math.min(y, 1.15) * height).toFixed(1)}`);
+    points.push(`${(x * width).toFixed(1)} ${(baseline - heightAt(peaks, x) * height).toFixed(1)}`);
   }
   return `M${points.join("L")}`;
 }
@@ -74,7 +67,7 @@ function projectItem(project, config, peak) {
     : `<svg viewBox="0 0 240 150" aria-hidden="true"><path transform="translate(0 55)" d="${ridge}"/></svg>`;
 
   return `
-      <li class="project" id="${esc(slug(project))}" data-complexity="${stats.score}" data-commits="${stats.commits}">
+      <li class="project" id="${esc(slug(project))}" data-complexity="${stats.score}" data-commits="${stats.commits}" data-profile="${stats.profile.map((file) => file.decisions).join()}">
         <a class="shot" href="${esc(main)}" tabindex="-1" aria-hidden="true">${image}</a>
         <div class="about">
           <h2><a href="${esc(main)}">${esc(project.title)}</a></h2>
@@ -114,6 +107,7 @@ ${head({
   <meta property="og:url" content="${esc(config.canonicalUrl)}">`,
   })}
   <script src="sort.js" type="module"></script>
+  <script src="ridges.js" type="module"></script>
 </head>
 <body class="pk-page">
   <header class="pk-header">
@@ -121,9 +115,15 @@ ${head({
       <h1>${esc(config.name)}</h1>
       <p class="wide">Werkzeuge für den Browser und Websites</p>
     </div>
-    ${ridges(sorted, peak)}
     <a href="https://github.com/${esc(config.githubUser)}">GitHub<span class="wide">-Profil</span></a>
   </header>
+
+  <!-- 3D-Szene aus ridges.js. Für Tastatur und Screenreader führt die Liste darunter zu denselben Projekten. -->
+  <div class="stage" aria-hidden="true">
+    <a tabindex="-1"></a>
+    <p class="tip"><span></span></p>
+    <noscript>${ridges(sorted, peak)}</noscript>
+  </div>
 
   <main class="wrap">
     <div class="pk-bar sort" role="group" aria-label="Projekte sortieren" hidden>

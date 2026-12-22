@@ -33,6 +33,78 @@ ol {
   clip-path: inset(50%);
 }
 
+/* 3D-Szene, schließt nahtlos an die Kopfleiste an */
+
+.stage {
+  position: relative;
+  height: clamp(15rem, 34vw, 25rem);
+  overflow: hidden;
+  background: var(--pk-brand);
+  color: var(--pk-on-brand);
+}
+
+.stage a {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage canvas,
+.stage .lines {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stage .lines {
+  padding-block: 1rem;
+}
+
+.stage .lines path {
+  fill: var(--pk-brand);
+  stroke: var(--pk-on-brand);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Punkt auf der Linie, darüber der Titel. Die Position setzt ridges.js. */
+.tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--pk-quick);
+}
+
+.tip.shown {
+  opacity: 1;
+}
+
+.tip::before {
+  content: "";
+  position: absolute;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin: -0.375rem;
+  border: 2px solid var(--pk-brand);
+  border-radius: 50%;
+  background: var(--pk-on-brand);
+}
+
+.tip span {
+  position: absolute;
+  bottom: 0.875rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--pk-radius);
+  background: var(--pk-on-brand);
+  color: var(--pk-brand);
+  font: 700 1.125rem/1.2 var(--pk-display);
+  white-space: nowrap;
+}
+
 /* Projektseite: Kopfleiste oben, das Projekt füllt den Rest */
 
 .framed {

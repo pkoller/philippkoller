@@ -34,6 +34,7 @@ function apply() {
   const before = new Map(items.map((item) => [item, item.getBoundingClientRect().top]));
   list.append(...items);
   slide(items, before);
+  list.dispatchEvent(new Event("sorted"));
   list.dataset.sorted = key;
   for (const button of buttons) {
     const active = button.dataset.sort === key;
