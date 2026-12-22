@@ -46,17 +46,18 @@ async function build() {
     })),
   );
 
+  const builtAt = new Date();
   await rm(dist, { recursive: true, force: true });
   await mkdir(join(dist, "shots"), { recursive: true });
   await Promise.all([
-    ...["pk-ui.css", "style.css", "sort.js", "profile.js", "ridges.js", "icon.svg"].map((file) => cp(join(root, "src", file), join(dist, file))),
+    ...["pk-ui.css", "style.css", "sort.js", "timeline.js", "ridges.js", "icon.svg"].map((file) => cp(join(root, "src", file), join(dist, file))),
     ...shown
       .filter((project) => project.image)
       .map(({ image }) => cp(join(root, "src/shots", image), join(dist, "shots", image))),
-    writeFile(join(dist, "index.html"), renderPage({ config, projects, builtAt: new Date() })),
+    writeFile(join(dist, "index.html"), renderPage({ config, projects, builtAt })),
     ...projects
       .filter(isEmbedded)
-      .map((project) => writeFile(join(dist, projectFile(project)), renderProjectPage({ config, projects, project }))),
+      .map((project) => writeFile(join(dist, projectFile(project)), renderProjectPage({ config, projects, project, builtAt }))),
   ]);
 
   console.table(

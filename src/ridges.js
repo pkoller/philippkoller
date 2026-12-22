@@ -1,8 +1,9 @@
-// 3D-Szene im Kopf der Startseite: jedes Projekt ein Gebirgszug, jede Datei ein Gipfel.
+// 3D-Szene im Kopf der Startseite: jedes Projekt ein Gebirgszug entlang derselben Zeitachse,
+// jeder Arbeitsschub ein Gipfel.
 // Zeigt beim Überfahren den Titel links auf der Linie und führt beim Klick zum Projekt.
 // Gezeichnet wird nur, solange sich etwas bewegt.
 
-import { heightAt, toPeaks } from "./profile.js";
+import { EDGE, createAxis, createCurve, monthTicks, strongestEffort } from "./timeline.js";
 
 const SAMPLES = 640; // Punkte entlang einer Linie
 const RIBS = 16; // Unterteilungen quer zum Gebirgszug
@@ -12,9 +13,10 @@ const LIFT = 1.22; // so viel höher wird das gewählte Projekt
 const FOV = 0.46;
 const PITCH = 0.42;
 const CENTER = 0.25; // Höhe, auf die die Kamera schaut
-const ZOOM = 1.12; // füllt den Rahmen aus, mit gerade genug Platz zum Anheben
-const RAISE = 0.075;
-const VANISH = 0.35; // Fluchtpunkt: Anteil der Wellenbreite von links
+const ZOOM = 0.97; // füllt den Rahmen aus, mit gerade genug Platz zum Anheben
+const RAISE = 0.24; // hebt alles an, darunter stehen die Monate
+const VANISH = 0.5; // Fluchtpunkt: Anteil der Wellenbreite von links
+const MAX_TICKS = 12;
 const REACH = 56; // so weit (px) darf der Zeiger von einer Linie weg sein
 
 const SURFACE_VERTEX = `#version 300 es
@@ -22,8 +24,9 @@ layout(location = 0) in vec4 point; // x, quer, Höhe, Steigung
 uniform mat4 camera;
 uniform float z, scale, halfWidth, shift, halfDepth;
 out vec3 normal;
-out float across, rise;
+out float across, rise, along;
 void main() {
+  along = point.x;
   float bell = exp(-5.0 * point.y * point.y);
   rise = point.z * bell;
   across = point.y;
@@ -34,7 +37,8 @@ void main() {
 const SURFACE_FRAGMENT = `#version 300 es
 precision highp float;
 in vec3 normal;
-in float across, rise;
+in float across, rise, along;
+uniform float ticks[${MAX_TICKS}];
 uniform vec3 ground, light;
 uniform float glow, dim;
 out vec4 color;
@@ -50,6 +54,11 @@ void main() {
   float rib = abs(fract(across * 4.0) - 0.5) * 2.0;
   float line = smoothstep(1.0 - 2.4 * fwidth(across * 4.0) * 2.0, 1.0, rib);
   shade = mix(shade, light, line * smoothstep(0.03, 0.3, rise) * (0.28 - 0.16 * dim + 0.25 * glow));
+  // Monatsanfänge, laufen quer über Berg und Tal
+  float width = fwidth(along);
+  float month = 0.0;
+  for (int i = 0; i < ${MAX_TICKS}; i++) month = max(month, 1.0 - smoothstep(0.4 * width, 1.3 * width, abs(along - ticks[i])));
+  shade = mix(shade, light, month * 0.2);
   color = vec4(shade, 1.0);
 }`;
 
@@ -156,15 +165,36 @@ function createScene(stage, list) {
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, null);
 
   const items = [...list.children];
-  const profiles = items.map((item) => item.dataset.profile.split(",").map(Number));
-  const highest = Math.max(1, ...profiles.flat());
+  const { from, to } = stage.dataset;
+  const axis = createAxis(from, to);
+  const histories = items.map((item) =>
+    item.dataset.history
+      .split(",")
+      .filter(Boolean)
+      .map((entry) => entry.split(" "))
+      .map(([day, effort, score]) => ({ day, effort: Number(effort), score: Number(score) })),
+  );
+  const strongest = Math.max(...histories.map((history) => strongestEffort(history, axis)));
+
+  const months = monthTicks(from, to, axis)
+    .slice(-MAX_TICKS)
+    .map(({ date, position }) => {
+      const label = document.createElement("span");
+      label.className = "month";
+      const january = date.getUTCMonth() === 0;
+      label.textContent = date.toLocaleDateString("de-AT", { timeZone: "UTC", ...(january ? { year: "numeric" } : { month: "short" }) });
+      stage.append(label);
+      return { label, x: position * 2 - 1 };
+    });
+  const ticks = new Float32Array(MAX_TICKS).fill(-99);
+  months.forEach(({ x }, index) => (ticks[index] = x));
 
   const rows = items.map((item, index) => {
-    const peaks = toPeaks(profiles[index], highest);
+    const curve = createCurve(histories[index], axis, strongest);
     const xs = [-9];
     for (let i = 0; i <= SAMPLES; i++) xs.push((i / SAMPLES) * 2 - 1);
     xs.push(9);
-    const heights = xs.map((x) => (Math.abs(x) > 1 ? 0 : heightAt(peaks, (x + 1) / 2) * PEAK));
+    const heights = xs.map((x) => curve((x + 1) / 2) * PEAK);
 
     const mesh = [];
     const strip = [];
@@ -285,6 +315,13 @@ function createScene(stage, list) {
     }
   }
 
+  function placeMonths() {
+    for (const { label, x } of months) {
+      const [left, top] = project(x, 0, DEPTH / 2 + spacing * 0.5);
+      label.style.transform = `translate(${left.toFixed(2)}px, ${top.toFixed(2)}px) translateX(-50%)`;
+    }
+  }
+
   function placeTip(follow) {
     if (!active) {
       tag.shown = false;
@@ -314,6 +351,7 @@ function createScene(stage, list) {
     gl.uniform1f(u.halfWidth, halfWidth);
     gl.uniform1f(u.shift, shift);
     gl.uniform1f(u.halfDepth, spacing / 2);
+    gl.uniform1fv(u["ticks[0]"], ticks);
     gl.uniform3fv(u.ground, ground);
     gl.uniform3fv(u.light, light);
     for (const row of rows) {
@@ -379,6 +417,7 @@ function createScene(stage, list) {
       approach(row, "slot", order.indexOf(row.item), 6);
     }
     placeTitles();
+    placeMonths();
     if (placeTip(ease(24))) moving = true;
     draw();
 
@@ -427,14 +466,13 @@ function createScene(stage, list) {
     const widest = Math.max(...rows.map((row) => row.title.offsetWidth));
     const left = margin + Math.min(widest * 0.6, size.width * 0.16);
     const right = size.width - margin;
-    // Vorne macht die Perspektive die Wellen breiter; ein wenig dürfen sie in den Rand ragen
+    // Vorne macht die Perspektive die Zeitachse am breitesten, auch dort muss der heutige Tag ins Bild
     const distance = (z) => FOCAL + CENTER * Math.sin(PITCH) - z * Math.cos(PITCH);
-    const waves = ((right - left) * distance(DEPTH / 4)) / distance(0);
+    const waves = ((right - left) * distance(DEPTH / 2)) / distance(0);
     vanishX = ((left + VANISH * (right - left)) / size.width) * 2 - 1;
-    // Die Wellen selbst beginnen erst bei 8 % des Profils und enden bei 92 %
     const unit = (2 * distance(0)) / (ZOOM * FOCAL * size.height);
-    halfWidth = (waves / 0.84 / 2) * unit;
-    shift = (1 - 2 * (0.08 + VANISH * 0.84)) * halfWidth;
+    halfWidth = (waves / (1 - 2 * EDGE) / 2) * unit;
+    shift = (1 - 2 * (EDGE + VANISH * (1 - 2 * EDGE))) * halfWidth;
   }
 
   new ResizeObserver(() => {
@@ -459,7 +497,7 @@ function createScene(stage, list) {
 function showStill(stage) {
   stage.insertAdjacentHTML("beforeend", stage.querySelector("noscript").textContent);
   stage.querySelector("a").remove();
-  stage.querySelectorAll(".tip, .title").forEach((element) => element.remove());
+  stage.querySelectorAll(".tip, .title, .month").forEach((element) => element.remove());
 }
 
 const stage = document.querySelector(".stage");

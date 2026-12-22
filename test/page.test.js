@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { renderPage, renderProjectPage } from "../scripts/page.js";
-import { heightAt, toPeaks } from "../src/profile.js";
 
 const config = { name: "Test", githubUser: "user", canonicalUrl: "https://example.com/" };
-const stats = { score: 50, commits: 3, decisions: 4, files: 1, profile: [{ decisions: 4 }] };
+const stats = { score: 50, commits: 3, decisions: 4, files: 1, history: [{ day: "2026-06-09", effort: 4.5, score: 50 }] };
 const project = (extra) => ({ repo: "Mein_Repo", title: "A & B", description: "Text", stats, ...extra });
-const home = (item) => renderPage({ config, projects: [item], builtAt: new Date(0) });
+const home = (item) => renderPage({ config, projects: [item], builtAt: new Date("2026-12-22") });
 
 test("Seite öffnen führt zur Projektseite im Portfolio", () => {
   const html = home(project({ url: "https://example.org/" }));
@@ -26,22 +25,16 @@ test("ohne url bleibt nur der Code", () => {
 
 test("Projektseite lädt das Projekt und führt zum Eintrag zurück", () => {
   const item = project({ url: "https://example.org/" });
-  const html = renderProjectPage({ config, projects: [item], project: item });
+  const html = renderProjectPage({ config, projects: [item], project: item, builtAt: new Date("2026-12-22") });
   assert.match(html, /<iframe src="https:\/\/example\.org\/" title="A &amp; B"/);
   const back = html.match(/href="\.\/#([^"]+)"/)[1];
   assert.match(home(item), new RegExp(`<li class="project" id="${back}"`));
 });
 
-test("Startseite liefert der 3D-Szene Profil und Ersatzbild", () => {
-  const html = home(project({ stats: { ...stats, profile: [{ decisions: 4 }, { decisions: 0 }] } }));
-  assert.match(html, /data-profile="4,0"/);
+test("Startseite liefert der 3D-Szene den Verlauf und ein Ersatzbild", () => {
+  const html = home(project());
+  assert.match(html, /data-from="2026-06-09" data-to="2026-12-22"/);
+  assert.match(html, /data-history="2026-06-09 4.5 50"/);
   assert.match(html, /<noscript><svg class="lines"/);
-});
-
-test("Höhenprofil: die Datei mit den meisten Verzweigungen ragt am höchsten", () => {
-  const peaks = toPeaks([1, 100, 25], 100);
-  assert.deepEqual(peaks, [0.1, 1, 0.5]);
-  const [first, second, third] = [1, 3, 5].map((sixth) => heightAt(peaks, 0.12 + (0.76 * sixth) / 6));
-  assert.ok(second > third && third > first);
-  assert.ok(heightAt(peaks, 0) < 0.01);
+  assert.match(html, /Arbeitsschübe seit Juni 2026/);
 });

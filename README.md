@@ -12,7 +12,7 @@ Nur öffentliche Repos funktionieren. Der Build lädt sie ohne Anmeldung, damit 
 
 ## 3D-Szene im Kopf der Startseite
 
-[`src/ridges.js`](src/ridges.js) zeichnet jedes Projekt als Gebirgszug, jede Code-Datei als Gipfel. Die Reihenfolge folgt der Sortierung der Liste. Ohne WebGL 2 erscheint dasselbe als einfaches Linienbild.
+[`src/ridges.js`](src/ridges.js) zeichnet jedes Projekt als Gebirgszug entlang einer gemeinsamen Zeitachse. Gipfel sind Arbeitsschübe (Commits und geänderte Verzweigungen, berechnet in [`scripts/history.js`](scripts/history.js)), die Grundhöhe ist die Komplexität zu dieser Zeit. Die Reihenfolge folgt der Sortierung der Liste. Ohne WebGL 2 erscheint dasselbe als einfaches Linienbild.
 
 ## Bauen und ansehen
 

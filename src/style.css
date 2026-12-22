@@ -37,7 +37,7 @@ ol {
 
 .stage {
   position: relative;
-  height: clamp(13.5rem, 30vw, 22rem);
+  height: clamp(15rem, 31vw, 23rem);
   overflow: hidden;
   background: var(--pk-brand);
   color: var(--pk-on-brand);
@@ -114,6 +114,16 @@ ol {
   border-radius: 0.75rem;
   background: var(--pk-brand);
   filter: blur(0.4375rem);
+}
+
+.stage .month {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--pk-on-brand-muted);
+  font-size: clamp(0.75rem, 0.7rem + 0.2vw, 0.875rem);
+  line-height: 1;
+  pointer-events: none;
 }
 
 /* Projektseite: Kopfleiste oben, das Projekt füllt den Rest */

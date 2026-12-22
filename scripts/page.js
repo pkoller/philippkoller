@@ -1,6 +1,6 @@
 // Erzeugt das HTML der Seite aus Konfiguration und Statistik.
 
-import { heightAt, toPeaks } from "../src/profile.js";
+import { createAxis, createCurve, strongestEffort } from "../src/timeline.js";
 
 const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 const esc = (text) => String(text).replace(/[&<>"]/g, (char) => ESCAPES[char]);
@@ -8,35 +8,42 @@ const esc = (text) => String(text).replace(/[&<>"]/g, (char) => ESCAPES[char]);
 const number = new Intl.NumberFormat("de-AT");
 const day = new Intl.DateTimeFormat("de-AT", { dateStyle: "medium", timeZone: "Europe/Vienna" });
 
-/** Höhenprofil eines Projekts: jede Datei eine Spitze, je mehr Verzweigungen, desto höher. */
-export function ridgePath(profile, { width, baseline, height, peak }) {
-  const steps = 240;
-  const peaks = toPeaks(profile.map((file) => file.decisions), peak);
+const monthName = new Intl.DateTimeFormat("de-AT", { month: "long", year: "numeric", timeZone: "UTC" });
+
+/** Gemeinsame Zeitachse und gemeinsamer Maßstab für alle Linien der Seite. */
+function createTimeline(projects, builtAt) {
+  const to = builtAt.toISOString().slice(0, 10);
+  const from = projects.flatMap(({ stats }) => stats.history.map(({ day }) => day)).sort()[0] ?? to;
+  const axis = createAxis(from, to);
+  const strongest = Math.max(...projects.map(({ stats }) => strongestEffort(stats.history, axis)));
+  return { from, to, curve: (project) => createCurve(project.stats.history, axis, strongest) };
+}
+
+/** Verlauf eines Projekts als SVG-Pfad: Spitzen sind Arbeitsschübe, die Grundhöhe ist die Komplexität. */
+function linePath(curve, { width, baseline, height }) {
+  const steps = 320;
   const points = [];
   for (let step = 0; step <= steps; step++) {
     const x = step / steps;
-    points.push(`${(x * width).toFixed(1)} ${(baseline - heightAt(peaks, x) * height).toFixed(1)}`);
+    points.push(`${(x * width).toFixed(1)} ${(baseline - curve(x) * height).toFixed(1)}`);
   }
   return `M${points.join("L")}`;
 }
 
 /** Alle Projekte als Linien übereinander, Schmuck für die Kopfleiste. */
-function ridges(projects, peak, className = "lines") {
+function ridges(projects, timeline, className = "lines") {
   const width = 1200;
   const height = 120;
   const gap = 44;
-  const total = height * 1.15 + gap * (projects.length - 1) + 8;
+  const total = height + gap * (projects.length - 1) + 8;
   const lines = projects.map((project, index) => {
-    const baseline = height * 1.15 + 4 + index * gap;
-    return `<path d="${ridgePath(project.stats.profile, { width, baseline, height, peak })}"/>`;
+    const baseline = height + 4 + index * gap;
+    return `<path d="${linePath(timeline.curve(project), { width, baseline, height })}"/>`;
   });
   return `<svg class="${className}" viewBox="0 0 ${width} ${total.toFixed(0)}" preserveAspectRatio="none" aria-hidden="true">${lines.join("")}</svg>`;
 }
 
 const byScore = (projects) => [...projects].sort((a, b) => b.stats.score - a.stats.score);
-const highestPeak = (projects) =>
-  Math.max(1, ...projects.flatMap(({ stats }) => stats.profile.map((file) => file.decisions)));
-
 const slug = (project) => project.repo.toLowerCase();
 
 /** Läuft das Projekt unter der Kopfleiste, oder verlinkt es direkt auf seine eigene Adresse? */
@@ -56,18 +63,19 @@ ${extra}
   <link rel="stylesheet" href="style.css">`;
 }
 
-function projectItem(project, config, peak) {
+function projectItem(project, config, timeline) {
   const { stats } = project;
   const code = `https://github.com/${config.githubUser}/${project.repo}`;
   const main = isEmbedded(project) ? slug(project) : (project.url ?? code);
-  const ridge = ridgePath(stats.profile, { width: 240, baseline: 45, height: 38, peak });
+  const line = linePath(timeline.curve(project), { width: 240, baseline: 45, height: 42 });
+  const history = stats.history.map(({ day, effort, score }) => `${day} ${effort} ${score}`).join();
 
   const image = project.image
     ? `<img src="shots/${esc(project.image)}" width="960" height="600" alt="" loading="lazy">`
-    : `<svg viewBox="0 0 240 150" aria-hidden="true"><path transform="translate(0 55)" d="${ridge}"/></svg>`;
+    : `<svg viewBox="0 0 240 150" aria-hidden="true"><path transform="translate(0 55)" d="${line}"/></svg>`;
 
   return `
-      <li class="project" id="${esc(slug(project))}" data-complexity="${stats.score}" data-commits="${stats.commits}" data-profile="${stats.profile.map((file) => file.decisions).join()}">
+      <li class="project" id="${esc(slug(project))}" data-complexity="${stats.score}" data-commits="${stats.commits}" data-history="${history}">
         <a class="shot" href="${esc(main)}" tabindex="-1" aria-hidden="true">${image}</a>
         <div class="about">
           <h2><a href="${esc(main)}">${esc(project.title)}</a></h2>
@@ -79,8 +87,8 @@ function projectItem(project, config, peak) {
             <dt>Komplexität</dt>
             <dd><strong>${stats.score}</strong> von 100</dd>
             <dd class="detail">
-              <svg viewBox="0 0 240 48" preserveAspectRatio="none" aria-hidden="true"><path d="${ridge}"/></svg>
-              <span>${number.format(stats.decisions)} Verzweigungen in ${stats.files} ${stats.files === 1 ? "Datei" : "Dateien"}</span>
+              <svg viewBox="0 0 240 48" preserveAspectRatio="none" aria-hidden="true"><path d="${line}"/></svg>
+              <span>Arbeitsschübe seit ${monthName.format(new Date(timeline.from))}</span>
             </dd>
           </div>
           <div class="stat" data-stat="commits">
@@ -93,7 +101,7 @@ function projectItem(project, config, peak) {
 
 export function renderPage({ config, projects, builtAt }) {
   const sorted = byScore(projects);
-  const peak = highestPeak(sorted);
+  const timeline = createTimeline(projects, builtAt);
   const description = `Projekte von ${config.name}: Werkzeuge für den Browser und Websites.`;
 
   return `<!doctype html>
@@ -119,10 +127,10 @@ ${head({
   </header>
 
   <!-- 3D-Szene aus ridges.js. Für Tastatur und Screenreader führt die Liste darunter zu denselben Projekten. -->
-  <div class="stage" aria-hidden="true">
+  <div class="stage" aria-hidden="true" data-from="${timeline.from}" data-to="${timeline.to}">
     <a tabindex="-1"></a>
     <span class="tip"></span>
-    <noscript>${ridges(sorted, peak)}</noscript>
+    <noscript>${ridges(sorted, timeline)}</noscript>
   </div>
 
   <main class="wrap">
@@ -132,14 +140,15 @@ ${head({
       <button type="button" class="pk-button small" data-sort="commits" aria-pressed="false">Commits</button>
     </div>
     <p class="sr-only" role="status" id="sort-status"></p>
-    <ol class="projects" data-sorted="complexity">${sorted.map((project) => projectItem(project, config, peak)).join("")}
+    <ol class="projects" data-sorted="complexity">${sorted.map((project) => projectItem(project, config, timeline)).join("")}
     </ol>
   </main>
 
   <footer class="wrap">
     <h2>So entsteht die Komplexität</h2>
     <p>Gezählt wird, wie oft sich der Code verzweigt, also jede Bedingung, jede Schleife und jede Fehlerbehandlung. Dazu kommen die Zahl der Dateien und der Sprachen. Fremde Bibliotheken zählen nicht mit. Die Skala ist logarithmisch und reicht bis 100.</p>
-    <p>In den Linienbildern ist jede Spitze eine Datei. Je höher die Spitze, desto öfter verzweigt sich der Code.</p>
+    <h2>Was die Linien zeigen</h2>
+    <p>Jede Linie ist der Verlauf eines Projekts, alle mit derselben Zeitachse. Eine Spitze ist ein Arbeitsschub: Je mehr Commits und je mehr Verzweigungen dabei dazugekommen oder weggefallen sind, desto höher ist sie. Dazwischen liegt die Linie so hoch, wie das Projekt zu dieser Zeit komplex war.</p>
     <p>Zahlen vom <time datetime="${builtAt.toISOString()}">${day.format(builtAt)}</time>.</p>
   </footer>
 </body>
@@ -148,8 +157,7 @@ ${head({
 }
 
 /** Seite eines Projekts: dieselbe Kopfleiste mit Portfolio-Button, darunter läuft das Projekt. */
-export function renderProjectPage({ config, projects, project }) {
-  const sorted = byScore(projects);
+export function renderProjectPage({ config, projects, project, builtAt }) {
   return `<!doctype html>
 <html lang="de">
 ${head({
@@ -169,7 +177,7 @@ ${head({
       <p class="wide">${esc(config.name)}</p>
       <h1>${esc(project.title)}</h1>
     </div>
-    ${ridges(sorted, highestPeak(sorted), "lines wide")}
+    ${ridges(byScore(projects), createTimeline(projects, builtAt), "lines wide")}
     <a class="pk-button icon" href="${esc(project.url)}" target="_blank" rel="noopener" aria-label="In neuem Tab öffnen" title="In neuem Tab öffnen">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
     </a>

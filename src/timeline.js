@@ -3,7 +3,7 @@
 
 const DAY = 86_400_000;
 const GROUND = 0.32; // Anteil der Höhe, den die Komplexität 100 einnimmt. Der Rest gehört den Spitzen.
-const EDGE = 0.04; // freier Rand links und rechts
+export const EDGE = 0.04; // freier Rand links und rechts
 
 const toDay = (date) => Date.parse(date) / DAY;
 
