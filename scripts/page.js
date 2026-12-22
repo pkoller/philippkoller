@@ -1,5 +1,6 @@
 // Erzeugt das HTML der Seite aus Konfiguration und Statistik.
 
+import { COLORS, colorOf, createShape, freshness, spread } from "../src/mountains.js";
 import { createAxis, createCurve, strongestEffort } from "../src/timeline.js";
 
 const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
@@ -30,17 +31,37 @@ function linePath(curve, { width, baseline, height }) {
   return `M${points.join("L")}`;
 }
 
-/** Alle Projekte als Linien übereinander, Schmuck für die Kopfleiste. */
-function ridges(projects, timeline, className = "lines") {
-  const width = 1200;
-  const height = 120;
-  const gap = 44;
-  const total = height + gap * (projects.length - 1) + 8;
-  const lines = projects.map((project, index) => {
-    const baseline = height + 4 + index * gap;
-    return `<path d="${linePath(timeline.curve(project), { width, baseline, height })}"/>`;
+const rgb = (color) => `rgb(${color.join(" ")})`;
+const freshOf = ({ stats }, builtAt) => freshness(stats.updated, builtAt / 1000);
+
+/** Alle Projekte als Bergkette: für die Kopfleiste und als Ersatz für die 3D-Landschaft. */
+function mountainRange(projects, builtAt, className = "lines") {
+  const [width, height, steps] = [1200, 240, 60];
+  const places = spread(projects.map(({ stats }) => stats.commits));
+  const paths = projects.map((project, index) => {
+    const { center, share } = places[index];
+    const shape = createShape(slug(project));
+    const points = [];
+    for (let step = 0; step <= steps; step++) {
+      const u = (step / steps) * 2 - 1;
+      const x = (center + u * share * 1.3) * width;
+      points.push(`${x.toFixed(1)} ${(height - 2 - shape(u, 0) * (project.stats.score / 100) * (height - 8)).toFixed(1)}`);
+    }
+    return `<path d="M${points.join("L")}" style="--tint: ${rgb(colorOf(freshOf(project, builtAt)))}"/>`;
   });
-  return `<svg class="${className}" viewBox="0 0 ${width} ${total.toFixed(0)}" preserveAspectRatio="none" aria-hidden="true">${lines.join("")}</svg>`;
+  // Jeder zweite Berg steht weiter hinten
+  const order = [...paths.filter((_, i) => i % 2 === 0), ...paths.filter((_, i) => i % 2 === 1)];
+  return `<svg class="${className}" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">${order.join("")}</svg>`;
+}
+
+/** Erklärt unter der Landschaft, was Höhe, Breite und Farbe bedeuten. */
+function legend() {
+  const stops = COLORS.map(({ at, rgb: color }) => `${rgb(color)} ${at * 100}%`).join(", ");
+  return `<p class="legend wrap">
+      <span>Höhe: Komplexität</span>
+      <span>Breite: Commits</span>
+      <span>lange ruhig <i style="background: linear-gradient(to right, ${stops})"></i> gerade aktiv</span>
+    </p>`;
 }
 
 const byScore = (projects) => [...projects].sort((a, b) => b.stats.score - a.stats.score);
@@ -63,7 +84,7 @@ ${extra}
   <link rel="stylesheet" href="style.css">`;
 }
 
-function projectItem(project, config, timeline) {
+function projectItem(project, config, timeline, builtAt) {
   const { stats } = project;
   const code = `https://github.com/${config.githubUser}/${project.repo}`;
   const main = isEmbedded(project) ? slug(project) : (project.url ?? code);
@@ -75,7 +96,7 @@ function projectItem(project, config, timeline) {
     : `<svg viewBox="0 0 240 150" aria-hidden="true"><path transform="translate(0 55)" d="${line}"/></svg>`;
 
   return `
-      <li class="project" id="${esc(slug(project))}" data-complexity="${stats.score}" data-commits="${stats.commits}" data-updated="${stats.updated}" data-history="${history}">
+      <li class="project" id="${esc(slug(project))}" data-complexity="${stats.score}" data-commits="${stats.commits}" data-updated="${stats.updated}" data-fresh="${freshOf(project, builtAt).toFixed(3)}" data-history="${history}">
         <a class="shot" href="${esc(main)}" tabindex="-1" aria-hidden="true">${image}</a>
         <div class="about">
           <h2><a href="${esc(main)}">${esc(project.title)}</a></h2>
@@ -115,7 +136,8 @@ ${head({
   <meta property="og:url" content="${esc(config.canonicalUrl)}">`,
   })}
   <script src="sort.js" type="module"></script>
-  <script src="ridges.js" type="module"></script>
+  <script src="landscape.js" type="module"></script>
+  <script src="charts.js" type="module"></script>
 </head>
 <body class="pk-page">
   <header class="pk-header">
@@ -126,11 +148,11 @@ ${head({
     <a href="https://github.com/${esc(config.githubUser)}">GitHub<span class="wide">-Profil</span></a>
   </header>
 
-  <!-- 3D-Szene aus ridges.js. Für Tastatur und Screenreader führt die Liste darunter zu denselben Projekten. -->
-  <div class="stage" aria-hidden="true" data-from="${timeline.from}" data-to="${timeline.to}">
+  <!-- 3D-Landschaft aus landscape.js. Für Tastatur und Screenreader führt die Liste darunter zu denselben Projekten. -->
+  <div class="stage" aria-hidden="true">
     <a tabindex="-1"></a>
-    <span class="tip"></span>
-    <noscript>${ridges(sorted, timeline)}</noscript>
+    <noscript>${mountainRange(sorted, builtAt)}</noscript>
+    ${legend()}
   </div>
 
   <main class="wrap">
@@ -141,15 +163,16 @@ ${head({
       <button type="button" class="pk-button small" data-sort="updated" aria-pressed="false">Zuletzt geändert</button>
     </div>
     <p class="sr-only" role="status" id="sort-status"></p>
-    <ol class="projects" data-sorted="complexity">${sorted.map((project) => projectItem(project, config, timeline)).join("")}
+    <ol class="projects" data-sorted="complexity" data-from="${timeline.from}" data-to="${timeline.to}">${sorted.map((project) => projectItem(project, config, timeline, builtAt)).join("")}
     </ol>
   </main>
 
   <footer class="wrap">
     <h2>So entsteht die Komplexität</h2>
     <p>Gezählt wird, wie oft sich der Code verzweigt, also jede Bedingung, jede Schleife und jede Fehlerbehandlung. Dazu kommen die Zahl der Dateien und der Sprachen. Fremde Bibliotheken zählen nicht mit. Die Skala ist logarithmisch und reicht bis 100.</p>
-    <h2>Was die Linien zeigen</h2>
-    <p>Jede Linie ist der Verlauf eines Projekts, alle mit derselben Zeitachse. Eine Spitze ist ein Arbeitsschub: Je mehr Commits und je mehr Verzweigungen dabei dazugekommen oder weggefallen sind, desto höher ist sie. Dazwischen liegt die Linie so hoch, wie das Projekt zu dieser Zeit komplex war.</p>
+    <h2>Was die Berge und Linien zeigen</h2>
+    <p>Oben ist jedes Projekt ein Berg. Je höher er ist, desto komplexer ist der Code, und je breiter, desto mehr Commits stecken darin. Gelbe Berge haben sich gerade erst verändert. Liegt die letzte Änderung länger zurück, werden sie grün und dann blass, bleiben aber gleich groß.</p>
+    <p>Die Linie neben jedem Projekt ist sein Verlauf, alle mit derselben Zeitachse. Eine Spitze ist ein Arbeitsschub: Je mehr Commits und je mehr Verzweigungen dabei dazugekommen oder weggefallen sind, desto höher ist sie. Dazwischen liegt die Linie so hoch, wie das Projekt zu dieser Zeit komplex war.</p>
     <p>Zahlen vom <time datetime="${builtAt.toISOString()}">${day.format(builtAt)}</time>.</p>
   </footer>
 </body>
@@ -178,7 +201,7 @@ ${head({
       <p class="wide">${esc(config.name)}</p>
       <h1>${esc(project.title)}</h1>
     </div>
-    ${ridges(byScore(projects), createTimeline(projects, builtAt), "lines wide")}
+    ${mountainRange(byScore(projects), builtAt, "lines wide")}
     <a class="pk-button icon" href="${esc(project.url)}" target="_blank" rel="noopener" aria-label="In neuem Tab öffnen" title="In neuem Tab öffnen">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
     </a>

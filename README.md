@@ -10,9 +10,17 @@ Ein Projekt mit `url` lädt unter der Kopfleiste des Portfolios, mit Portfolio-B
 
 Nur öffentliche Repos funktionieren. Der Build lädt sie ohne Anmeldung, damit nichts Privates auf der Seite landet.
 
-## 3D-Szene im Kopf der Startseite
+## 3D-Landschaft im Kopf der Startseite
 
-[`src/ridges.js`](src/ridges.js) zeichnet jedes Projekt als Gebirgszug entlang einer gemeinsamen Zeitachse. Gipfel sind Arbeitsschübe (Commits und geänderte Verzweigungen, berechnet in [`scripts/history.js`](scripts/history.js)), die Grundhöhe ist die Komplexität zu dieser Zeit. Die Reihenfolge folgt der Sortierung der Liste. Ein Klick auf eine Linie scrollt zum Projekt in der Liste. Die kleinen Verläufe neben den Projekten zeichnet [`src/charts.js`](src/charts.js), beide benutzen [`src/painter.js`](src/painter.js). Ohne WebGL 2 erscheint dasselbe als einfaches Linienbild.
+[`src/landscape.js`](src/landscape.js) zeichnet jedes Projekt als Berg, von links nach rechts in der Reihenfolge der Liste. Ein Klick scrollt zum Projekt. Wie aus den Zahlen ein Berg wird, steht in [`src/mountains.js`](src/mountains.js):
+
+| Am Berg | Bedeutung |
+| --- | --- |
+| Höhe | Komplexität |
+| Breite | Commits, gedämpft, damit kleine Projekte sichtbar bleiben |
+| Farbe | letzter Commit: gelb ist gerade aktiv, grün etwa sechs Wochen her, blass länger als ein Jahr |
+
+Die kleinen Verläufe neben den Projekten zeichnet [`src/charts.js`](src/charts.js). Gipfel sind Arbeitsschübe (Commits und geänderte Verzweigungen, berechnet in [`scripts/history.js`](scripts/history.js)), die Grundhöhe ist die Komplexität zu dieser Zeit. Ohne WebGL 2 erscheint beides als einfaches Linienbild.
 
 ## Bauen und ansehen
 

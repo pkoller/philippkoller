@@ -1,15 +1,35 @@
-// Kleine Verläufe neben den Projekten, als Gebirgszug wie in der Szene im Kopf.
+// Kleine Verläufe neben den Projekten, als Gebirgszug entlang der Zeit. Jeder Arbeitsschub ist ein Gipfel.
 // Eine einzige WebGL-Leinwand zeichnet alle; jedes Projekt bekommt eine Kopie des Bildes.
 // Neu gezeichnet wird nur bei anderer Größe, anderem Farbschema oder wenn die Maus das Bild kippt.
 
-import { FOCAL, cameraMatrix, createPainter, readColor } from "./painter.js";
+import { FOCAL, MAX_TICKS, cameraMatrix, createPainter, readColor } from "./painter.js";
+import { createAxis, createCurve, monthTicks, strongestEffort } from "./timeline.js";
 
 const PITCH = 0.5;
 const CENTER = 0.2; // Höhe, auf die die Kamera schaut
 const ZOOM = 2.05;
 const HALF_DEPTH = 0.42; // vom Kamm bis zum Fuß des Gebirgszugs
 
-export function createCharts(items, { curves, ticks }) {
+/** Liest die Verläufe aus der Seite. Alle Bilder teilen sich Zeitachse und Maßstab. */
+function readTimeline(list, items) {
+  const { from, to } = list.dataset;
+  const axis = createAxis(from, to);
+  const histories = items.map((item) =>
+    item.dataset.history
+      .split(",")
+      .filter(Boolean)
+      .map((entry) => entry.split(" "))
+      .map(([day, effort, score]) => ({ day, effort: Number(effort), score: Number(score) })),
+  );
+  const strongest = Math.max(...histories.map((history) => strongestEffort(history, axis)));
+  const ticks = new Float32Array(MAX_TICKS).fill(-99);
+  monthTicks(from, to, axis)
+    .slice(-MAX_TICKS)
+    .forEach(({ position }, index) => (ticks[index] = position * 2 - 1));
+  return { curves: histories.map((history) => createCurve(history, axis, strongest)), ticks };
+}
+
+function createCharts(items, { curves, ticks }) {
   const source = document.createElement("canvas");
   const painter = createPainter(source);
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -97,4 +117,12 @@ export function createCharts(items, { curves, ticks }) {
       still.classList.remove("replaced");
     }
   });
+}
+
+const list = document.querySelector(".projects");
+const items = [...list.children];
+try {
+  createCharts(items, readTimeline(list, items));
+} catch (error) {
+  console.warn("3D-Verläufe nicht verfügbar:", error.message); // die flachen Linien bleiben stehen
 }

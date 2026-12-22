@@ -1,5 +1,5 @@
-// Zeichnet Verläufe als Gebirgszüge mit WebGL 2.
-// Verwendet von der Szene im Kopf (ridges.js) und den kleinen Bildern in der Liste (charts.js).
+// WebGL 2: Kamera und Shader für die Landschaft im Kopf (landscape.js),
+// dazu der Maler für die kleinen Verläufe in der Liste (charts.js).
 
 export const PEAK = 0.62; // Höhe des höchsten Gipfels
 export const FOV = 0.46;
@@ -89,7 +89,7 @@ void main() {
   color = vec4(light, a * alpha);
 }`;
 
-function program(gl, vertex, fragment) {
+export function program(gl, vertex, fragment) {
   const result = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
     const shader = gl.createShader(type);

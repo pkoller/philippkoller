@@ -38,10 +38,11 @@ test("jeder Sortier-Button findet seinen Wert am Projekt", () => {
   for (const key of keys) assert.match(html, new RegExp(`<li class="project"[^>]* data-${key}="\\d+"`));
 });
 
-test("Startseite liefert der 3D-Szene den Verlauf und ein Ersatzbild", () => {
+test("Startseite liefert Landschaft und Verlauf ihre Werte und ein Ersatzbild", () => {
   const html = home(project());
   assert.match(html, /data-from="2026-06-09" data-to="2026-12-22"/);
   assert.match(html, /data-history="2026-06-09 4.5 50"/);
+  assert.match(html, /data-fresh="0\.\d{3}"/);
   assert.match(html, /<noscript><svg class="lines"/);
   assert.match(html, /Arbeitsschübe seit Juni 2026/);
 });
