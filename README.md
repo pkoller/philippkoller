@@ -26,8 +26,7 @@ Wer im System weniger Bewegung eingestellt hat, sieht Standbilder.
 
 | Am Berg | Bedeutung |
 | --- | --- |
-| Höhe | Komplexität, ab etwa 65 liegt oben Schnee |
-| Breite | Commits, gedämpft, damit kleine Projekte sichtbar bleiben |
+| Höhe und Breite | Commits, gedämpft, damit kleine Projekte sichtbar bleiben. Die höchsten Berge tragen Schnee. |
 | Farbe | letzter Commit: gelb ist gerade aktiv, grün etwa sechs Wochen her, blass länger als ein Jahr |
 
 Ohne WebGL 2 erscheint dieselbe Bergkette als einfaches Linienbild.
@@ -40,24 +39,12 @@ Name, Adresse und Kontakt stehen in `portfolio.config.js`, die Texte in [`script
 
 ```bash
 npm install
-npm run build        # holt die Repos, rechnet die Statistik, schreibt dist/
+npm run build        # holt die Repos, zählt die Commits, schreibt dist/
 npx wrangler dev     # Vorschau
 npm test
 ```
 
-Commits und Komplexität haben den Stand des letzten Builds. Neue Commits in den anderen Repos erscheinen also erst nach dem nächsten Build. Den startet eine GitHub Action jede Nacht (siehe unten).
-
-## Komplexität
-
-Eine Zahl von 0 bis 100, berechnet in [`scripts/complexity.js`](scripts/complexity.js):
-
-| Anteil | Was zählt |
-| --- | --- |
-| 70 | Verzweigungen im Code (`if`, Schleifen, `case`, `catch`, `&&`, `\|\|`, `??`, `?:`) |
-| 20 | Anzahl der Quelldateien |
-| 10 | Anzahl der Sprachen |
-
-Fremdcode (`vendor/`, `lib/`, `node_modules/`) zählt nicht. Weitere Pfade lassen sich pro Projekt mit `ignore` ausnehmen.
+Die Zahl der Commits hat den Stand des letzten Builds. Neue Commits in den anderen Repos erscheinen also erst nach dem nächsten Build. Den startet eine GitHub Action jede Nacht (siehe unten).
 
 ## Auf Cloudflare veröffentlichen
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { COLORS, colorOf, createShape, freshness, spread } from "../src/mountains.js";
+import { COLORS, colorOf, createShape, freshness, peaks, spread } from "../src/mountains.js";
 
 const DAY = 86_400;
 const now = 1_800_000_000;
@@ -12,6 +12,12 @@ test("Farbe: frisch gelb, danach stetig blasser, nach Jahren am Ende der Skala",
   assert.equal(ages.at(-1), 0);
   assert.equal(freshness(now + DAY, now), 1); // Commit nach dem Build-Zeitpunkt
   for (const { at, rgb } of COLORS) assert.deepEqual(colorOf(at), rgb);
+});
+
+test("Höhe: mehr Commits geben höhere Gipfel, auch kleine Projekte bleiben Berge", () => {
+  const [most, some, few] = peaks([200, 50, 1]);
+  assert.equal(most, 1);
+  assert.ok(some < most && few < some && few > 0.2);
 });
 
 test("Breite: mehr Commits brauchen mehr Platz, alle zusammen genau die ganze Breite", () => {

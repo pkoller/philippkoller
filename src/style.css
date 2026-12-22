@@ -330,10 +330,6 @@ ol {
 }
 
 .stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-  align-content: start;
   font-variant-numeric: tabular-nums;
 }
 
@@ -354,8 +350,7 @@ ol {
 }
 
 /* Der Wert, nach dem gerade sortiert ist, tritt hervor */
-[data-sorted="complexity"] [data-stat="complexity"] dt,
-[data-sorted="commits"] [data-stat="commits"] dt {
+[data-sorted="commits"] .stat dt {
   color: var(--pk-accent);
   font-weight: 700;
 }
@@ -386,7 +381,7 @@ ol {
 
 @media (min-width: 48rem) {
   .project {
-    grid-template-columns: 12rem minmax(0, 1fr) 11.5rem;
+    grid-template-columns: 12rem minmax(0, 1fr) 4.5rem;
     column-gap: 1.5rem;
     padding-block: 1.25rem;
   }
@@ -407,7 +402,7 @@ ol {
 
 @media (min-width: 62rem) {
   .project {
-    grid-template-columns: 14rem minmax(0, 1fr) 13rem;
+    grid-template-columns: 14rem minmax(0, 1fr) 5.5rem;
     column-gap: 2rem;
   }
 }

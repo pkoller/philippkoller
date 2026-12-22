@@ -1,11 +1,10 @@
-// Holt die Repositories und liest daraus Commits und Quellcode.
+// Holt die Repositories und zählt ihre Commits.
 
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, readFile, stat } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { analyze, isOwnCode } from "./complexity.js";
 
 const run = promisify(execFile);
 
@@ -37,20 +36,11 @@ async function checkout(user, repo, cacheDir) {
   return dir;
 }
 
-export async function collectStats({ user, repo, ignore, cacheDir }) {
+export async function collectStats({ user, repo, cacheDir }) {
   const dir = await checkout(user, repo, cacheDir);
-  const [commits, updated, tree] = await Promise.all([
+  const [commits, updated] = await Promise.all([
     git(["rev-list", "--count", "HEAD"], dir),
     git(["log", "-1", "--format=%ct"], dir), // Zeitpunkt des letzten Commits in Sekunden
-    git(["ls-files", "-z"], dir),
   ]);
-
-  const paths = tree.split("\0").filter((path) => path && isOwnCode(path, ignore));
-  const files = [];
-  for (const path of paths) {
-    const file = join(dir, path);
-    if ((await stat(file)).isFile()) files.push({ path, source: await readFile(file, "utf8") });
-  }
-
-  return { commits: Number(commits), updated: Number(updated), ...analyze(files) };
+  return { commits: Number(commits), updated: Number(updated) };
 }

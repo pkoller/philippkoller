@@ -46,7 +46,6 @@ async function build() {
       stats: await collectStats({
         user: config.githubUser,
         repo: project.repo,
-        ignore: project.ignore,
         cacheDir: join(root, ".cache/repos"),
       }),
     })),
@@ -72,7 +71,6 @@ async function build() {
   console.table(
     projects.map(({ repo, stats }) => ({
       Projekt: repo,
-      Komplexität: stats.score,
       Commits: stats.commits,
     })),
   );

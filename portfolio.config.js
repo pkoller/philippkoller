@@ -19,9 +19,6 @@
 //                die 3D-Landschaft aus dem Kopf der Seite (src/landscape.js).
 //                "wall-art" und "viewer" (src/models.js) brauchen dazu ein
 //                model: das 3D-Modell aus src/shots.
-//   ignore       Pfade, die nicht zur Komplexität zählen (optional), z. B.
-//                generierte Dateien. Fremdcode in vendor/, lib/ und
-//                node_modules/ wird immer ausgelassen.
 
 export default {
   name: "Philipp Koller",
@@ -67,7 +64,6 @@ export default {
       url: "https://pkoller.github.io/photo-Album-Editor/",
       embed: false, // der Ordner-Dialog für die Fotos ist in eingebetteten Seiten gesperrt
       image: "photo-album-editor.jpg",
-      ignore: ["index.html"], // wird von build.py aus src/ und lib/ erzeugt
     },
     {
       show: true,
@@ -113,10 +109,9 @@ export default {
       repo: "philippkoller", // diese Seite, deshalb ohne url: „Seite öffnen“ würde sie in sich selbst laden
       title: "Portfolio",
       description:
-        "Diese Seite. Sie zeigt ausgewählte GitHub-Projekte und misst bei jedem Build, wie komplex ihr Code ist.",
+        "Diese Seite. Sie zeigt ausgewählte GitHub-Projekte als 3D-Berge: je mehr Commits, desto größer der Berg.",
       image: "portfolio.jpg",
       live: "landscape",
-      ignore: ["src/pk-ui.css"], // Kopie aus dem Repo pk-ui
     },
 
     {

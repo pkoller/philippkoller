@@ -1,6 +1,6 @@
 // Erzeugt das HTML der Seite aus Konfiguration und Statistik.
 
-import { COLORS, colorOf, createShape, freshness, spread } from "../src/mountains.js";
+import { COLORS, colorOf, createShape, freshness, peaks, spread } from "../src/mountains.js";
 
 const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 export const esc = (text) => String(text).replace(/[&<>"]/g, (char) => ESCAPES[char]);
@@ -13,13 +13,13 @@ const rgb = (color) => `rgb(${color.join(" ")})`;
 const freshOf = ({ stats }, builtAt) => freshness(stats.updated, builtAt / 1000);
 
 /** Umriss eines Bergs von vorne als SVG-Pfad. */
-function outline(project, builtAt, { center, radius, baseline, height }) {
+function outline(project, builtAt, { center, radius, baseline, height }) { // height: Höhe des Gipfels
   const steps = 90;
   const shape = createShape(slug(project));
   const points = [];
   for (let step = 0; step <= steps; step++) {
     const u = (step / steps) * 2 - 1;
-    points.push(`${(center + u * radius).toFixed(1)} ${(baseline - shape(u, 0) * (project.stats.score / 100) * height).toFixed(1)}`);
+    points.push(`${(center + u * radius).toFixed(1)} ${(baseline - shape(u, 0) * height).toFixed(1)}`);
   }
   return `<path d="M${points.join("L")}" style="--tint: ${rgb(colorOf(freshOf(project, builtAt)))}"/>`;
 }
@@ -27,25 +27,26 @@ function outline(project, builtAt, { center, radius, baseline, height }) {
 /** Alle Projekte als Bergkette: für die Kopfleiste und als Ersatz für die 3D-Landschaft. */
 function mountainRange(projects, builtAt, className = "lines") {
   const [width, height] = [1200, 240];
-  const paths = spread(projects.map(({ stats }) => stats.commits)).map(({ center, share }, index) =>
-    outline(projects[index], builtAt, { center: center * width, radius: share * 1.3 * width, baseline: height - 2, height: height - 8 }),
+  const commits = projects.map(({ stats }) => stats.commits);
+  const tops = peaks(commits);
+  const paths = spread(commits).map(({ center, share }, index) =>
+    outline(projects[index], builtAt, { center: center * width, radius: share * 1.3 * width, baseline: height - 2, height: tops[index] * (height - 8) }),
   );
   // Jeder zweite Berg steht weiter hinten
   const order = [...paths.filter((_, i) => i % 2 === 0), ...paths.filter((_, i) => i % 2 === 1)];
   return `<svg class="${className}" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">${order.join("")}</svg>`;
 }
 
-/** Erklärt unter der Landschaft, was Höhe, Breite und Farbe bedeuten. */
+/** Erklärt unter der Landschaft, was Größe und Farbe bedeuten. */
 function legend() {
   const stops = COLORS.map(({ at, rgb: color }) => `${rgb(color)} ${at * 100}%`).join(", ");
   return `<p class="legend wrap">
-      <span>Höhe: Komplexität</span>
-      <span>Breite: Commits</span>
+      <span>Größe: Commits</span>
       <span>lange ruhig <i style="background: linear-gradient(to right, ${stops})"></i> gerade aktiv</span>
     </p>`;
 }
 
-const byScore = (projects) => [...projects].sort((a, b) => b.stats.score - a.stats.score);
+const byCommits = (projects) => [...projects].sort((a, b) => b.stats.commits - a.stats.commits);
 const slug = (project) => project.repo.toLowerCase();
 
 /** Läuft das Projekt unter der Kopfleiste, oder verlinkt es direkt auf seine eigene Adresse? */
@@ -87,7 +88,7 @@ function projectItem(project, config, builtAt) {
   const main = isEmbedded(project) ? slug(project) : (project.url ?? code);
 
   return `
-      <li class="project" id="${esc(slug(project))}" data-complexity="${stats.score}" data-commits="${stats.commits}" data-updated="${stats.updated}" data-fresh="${freshOf(project, builtAt).toFixed(3)}">
+      <li class="project" id="${esc(slug(project))}" data-commits="${stats.commits}" data-updated="${stats.updated}" data-fresh="${freshOf(project, builtAt).toFixed(3)}">
         <a class="shot" href="${esc(main)}" tabindex="-1" aria-hidden="true">${preview(project, builtAt)}</a>
         <div class="about">
           <h2><a href="${esc(main)}">${esc(project.title)}</a></h2>
@@ -95,11 +96,7 @@ function projectItem(project, config, builtAt) {
           <p class="links">${project.url ? `<a href="${esc(main)}">Seite öffnen</a> ` : ""}<a href="${esc(code)}">Code auf GitHub</a></p>
         </div>
         <dl class="stats">
-          <div class="stat" data-stat="complexity">
-            <dt>Komplexität</dt>
-            <dd><strong>${stats.score}</strong> von 100</dd>
-          </div>
-          <div class="stat" data-stat="commits">
+          <div class="stat">
             <dt>Commits</dt>
             <dd><strong>${number.format(stats.commits)}</strong></dd>
           </div>
@@ -108,7 +105,7 @@ function projectItem(project, config, builtAt) {
 }
 
 export function renderPage({ config, projects, builtAt }) {
-  const sorted = byScore(projects);
+  const sorted = byCommits(projects);
   const description = `Projekte von ${config.name}: Werkzeuge für den Browser und Websites.`;
 
   return `<!doctype html>
@@ -144,18 +141,17 @@ ${head({
   <main class="wrap">
     <div class="pk-bar sort" role="group" aria-label="Projekte sortieren" hidden>
       <span aria-hidden="true">Sortieren nach</span>
-      <button type="button" class="pk-button small" data-sort="complexity" aria-pressed="true">Komplexität</button>
-      <button type="button" class="pk-button small" data-sort="commits" aria-pressed="false">Commits</button>
+      <button type="button" class="pk-button small" data-sort="commits" aria-pressed="true">Commits</button>
       <button type="button" class="pk-button small" data-sort="updated" aria-pressed="false">Zuletzt geändert</button>
     </div>
     <p class="sr-only" role="status" id="sort-status"></p>
-    <ol class="projects" data-sorted="complexity">${sorted.map((project) => projectItem(project, config, builtAt)).join("")}
+    <ol class="projects" data-sorted="commits">${sorted.map((project) => projectItem(project, config, builtAt)).join("")}
     </ol>
   </main>
 
   <footer class="wrap">
     <h2>Was die Berge zeigen</h2>
-    <p>Jedes Projekt ist ein Berg. Je höher er ist, desto größer ist das Projekt. Je breiter er ist, desto mehr Commits stecken darin.</p>
+    <p>Jedes Projekt ist ein Berg. Je höher und breiter er ist, desto mehr Commits stecken darin.</p>
     <p class="links"><a href="impressum">Impressum</a> <a href="datenschutz">Datenschutz</a></p>
   </footer>
 </body>
@@ -184,7 +180,7 @@ ${head({
       <p class="wide">${esc(config.name)}</p>
       <h1>${esc(project.title)}</h1>
     </div>
-    ${mountainRange(byScore(projects), builtAt, "lines wide")}
+    ${mountainRange(byCommits(projects), builtAt, "lines wide")}
     <a class="pk-button icon" href="${esc(project.url)}" target="_blank" rel="noopener" aria-label="In neuem Tab öffnen" title="In neuem Tab öffnen">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
     </a>
@@ -217,7 +213,7 @@ ${head({
       <p class="wide">${esc(config.name)}</p>
       <h1>${esc(title)}</h1>
     </div>
-    ${mountainRange(byScore(projects), builtAt, "lines wide")}
+    ${mountainRange(byCommits(projects), builtAt, "lines wide")}
   </header>
   <main class="wrap legal">${content}
   </main>

@@ -1,4 +1,4 @@
-// Aus Projekten werden Berge: Höhe = Komplexität, Breite = Commits, Farbe = wie frisch.
+// Aus Projekten werden Berge: Höhe und Breite = Commits, Farbe = wie frisch.
 // Verwendet vom Build (SVG) und vom Browser (3D-Landschaft).
 
 const LONG_AGO = 3 * 365; // Tage ohne Commit, nach denen ein Berg ganz blass ist
@@ -22,6 +22,12 @@ export function colorOf(fresh) {
   const [a, b] = [COLORS[next - 1], COLORS[next]];
   const mix = (fresh - a.at) / (b.at - a.at);
   return a.rgb.map((value, i) => Math.round(value + (b.rgb[i] - value) * mix));
+}
+
+/** Höhe der Gipfel, 1 = Projekt mit den meisten Commits. Gedämpft, damit auch kleine Projekte Berge sind. */
+export function peaks(commits) {
+  const most = Math.max(1, ...commits);
+  return commits.map((count) => 0.22 + 0.78 * Math.sqrt(count / most));
 }
 
 /** Verteilt die Berge nebeneinander. Breite Berge bekommen mehr Platz, aber kein Projekt verschwindet. */
@@ -94,7 +100,7 @@ export function createShape(name) {
     const turn = angle + 0.5 * Math.sin(distance * 5 + phases);
     const spine = crags(50 + Math.cos(turn) * 1.5 + distance * 0.5, 50 + Math.sin(turn) * 1.5, rock, 3);
     const rubble = crags(50 + u * 4, 50 + v * 4, rock + 9, 2);
-    // Beides trägt nur ab: Der Gipfel bleibt genau so hoch wie die Komplexität
+    // Beides trägt nur ab: Der Gipfel bleibt genau so hoch, wie peaks() ihn vorgibt
     const carve = Math.min(1, distance / 0.4);
     return cone * (1 - carve * Math.min(0.65, 0.95 * (1 - spine) + 0.25 * (1 - rubble)));
   };

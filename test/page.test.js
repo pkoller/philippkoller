@@ -4,7 +4,7 @@ import { imprint, privacy } from "../scripts/legal.js";
 import { renderLegalPage, renderPage, renderProjectPage } from "../scripts/page.js";
 
 const config = { name: "Test", githubUser: "user", canonicalUrl: "https://example.com/" };
-const stats = { score: 50, commits: 3, updated: 1781000000, decisions: 4, files: 1 };
+const stats = { commits: 3, updated: 1781000000 };
 const project = (extra) => ({ repo: "Mein_Repo", title: "A & B", description: "Text", stats, ...extra });
 const home = (item) => renderPage({ config, projects: [item], builtAt: new Date("2026-12-22") });
 
@@ -35,7 +35,7 @@ test("Projektseite lädt das Projekt und führt zum Eintrag zurück", () => {
 test("jeder Sortier-Button findet seinen Wert am Projekt", () => {
   const html = home(project());
   const keys = [...html.matchAll(/data-sort="(\w+)"/g)].map(([, key]) => key);
-  assert.deepEqual(keys, ["complexity", "commits", "updated"]);
+  assert.deepEqual(keys, ["commits", "updated"]);
   for (const key of keys) assert.match(html, new RegExp(`<li class="project"[^>]* data-${key}="\\d+"`));
 });
 

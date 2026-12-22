@@ -3,12 +3,12 @@
 // Gezeichnet wird nur, solange sich etwas bewegt.
 // Dieselbe Landschaft läuft klein noch einmal als Vorschau des Portfolios in der Projektliste.
 
-import { colorOf, createShape, noise, spread } from "./mountains.js";
+import { colorOf, createShape, noise, peaks, spread } from "./mountains.js";
 import { FOCAL, cameraMatrix, createShadowMap, program, readColor, sunMatrix } from "./webgl.js";
 
 const CELLS = 128; // Unterteilungen pro Berg und Richtung, bei vielen Projekten weniger
 const SMALL_CELLS = 64; // in der Vorschau
-const HEIGHT = 1.12; // Höhe bei Komplexität 100
+const HEIGHT = 1.12; // Höhe des Projekts mit den meisten Commits
 const LIFT = 1.1; // so viel höher wird der gewählte Berg
 const ROW_GAP = 0.8; // Abstand der Reihen in die Tiefe
 const PITCH = 0.42;
@@ -199,14 +199,15 @@ function createLandscape(stage, link, { small = false } = {}) {
   }
 
   const plain = createMesh(new Float32Array((cells + 1) ** 2 * 3));
+  const tops = peaks([...list.children].map(({ dataset }) => Number(dataset.commits)));
   const mountains = [...list.children].map((item, index) => {
-    const { complexity, commits, fresh } = item.dataset;
+    const { commits, fresh } = item.dataset;
     const { data, heightAt } = createRelief(item.id, cells);
     const label = document.createElement("span");
     label.className = "title";
     label.textContent = item.querySelector("h2").textContent;
     const facts = document.createElement("small");
-    facts.textContent = `Komplexität ${complexity}, ${commits} ${commits === "1" ? "Commit" : "Commits"}`;
+    facts.textContent = `${commits} ${commits === "1" ? "Commit" : "Commits"}`;
     label.append(facts);
     stage.append(label);
     return {
@@ -215,7 +216,7 @@ function createLandscape(stage, link, { small = false } = {}) {
       heightAt,
       mesh: createMesh(data),
       commits: Number(commits),
-      height: (complexity / 100) * HEIGHT,
+      height: tops[index] * HEIGHT,
       tint: colorOf(Number(fresh)).map((value) => value / 255),
       seed: index * 0.37, // jeder Berg hat sein eigenes Gestein
       radius: 1,

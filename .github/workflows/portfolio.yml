@@ -1,4 +1,4 @@
-# Baut das Portfolio jede Nacht neu, damit Commits, Komplexität und Linien aktuell bleiben.
+# Baut das Portfolio jede Nacht neu, damit Commits und Berge aktuell bleiben.
 name: Portfolio bauen
 
 on:

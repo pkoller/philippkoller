@@ -7,12 +7,11 @@ const buttons = [...group.querySelectorAll("button")];
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 const ORDER_TEXT = {
-  complexity: ["komplexeste zuerst", "einfachste zuerst"],
   commits: ["meiste Commits zuerst", "wenigste Commits zuerst"],
   updated: ["zuletzt geänderte zuerst", "am längsten unveränderte zuerst"],
 };
 
-let current = { key: "complexity", ascending: false };
+let current = { key: "commits", ascending: false };
 
 /** Lässt jedes Projekt von seinem alten an seinen neuen Platz gleiten. */
 function slide(items, before) {
