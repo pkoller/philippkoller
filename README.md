@@ -10,6 +10,10 @@ Ein Projekt mit `url` lädt unter der Kopfleiste des Portfolios, mit Portfolio-B
 
 Nur öffentliche Repos funktionieren. Der Build lädt sie ohne Anmeldung, damit nichts Privates auf der Seite landet.
 
+## 3D-Szene im Kopf der Startseite
+
+[`src/ridges.js`](src/ridges.js) zeichnet jedes Projekt als Gebirgszug, jede Code-Datei als Gipfel. Die Reihenfolge folgt der Sortierung der Liste. Ohne WebGL 2 erscheint dasselbe als einfaches Linienbild.
+
 ## Bauen und ansehen
 
 ```bash
