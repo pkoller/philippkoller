@@ -23,7 +23,7 @@ npx wrangler dev     # Vorschau
 npm test
 ```
 
-Commits und Komplexität haben den Stand des letzten Builds. Neue Commits in den anderen Repos erscheinen also erst nach dem nächsten Build.
+Commits und Komplexität haben den Stand des letzten Builds. Neue Commits in den anderen Repos erscheinen also erst nach dem nächsten Build. Den startet eine GitHub Action jede Nacht (siehe unten).
 
 ## Komplexität
 
@@ -42,6 +42,13 @@ Fremdcode (`vendor/`, `lib/`, `node_modules/`) zählt nicht. Weitere Pfade lasse
 1. **Domains zu Cloudflare holen:** im Cloudflare-Dashboard `philippkoller.at` und `philippkoller.com` hinzufügen.
 2. **Alte Einträge löschen:** in beiden Zonen den importierten `A`-Eintrag (`3.121.84.29`) und den `CNAME` für `www` entfernen. Den `TXT`-Eintrag von Google bei `philippkoller.com` behalten.
 3. **Nameserver umstellen:** bei GoDaddy für beide Domains die Nameserver eintragen, die Cloudflare anzeigt, und warten, bis die Domains als aktiv gelten.
-4. **Repo verbinden:** unter Workers & Pages dieses Repository importieren. Build-Befehl `npm run build`, Deploy-Befehl `npx wrangler deploy`.
+4. **Zugang für GitHub anlegen:** in Cloudflare unter „My Profile → API Tokens“ ein Token mit der Vorlage „Edit Cloudflare Workers“ erstellen, gültig für das eigene Konto und beide Domains.
+5. **Zugang bei GitHub eintragen:** in diesem Repo unter „Settings → Secrets and variables → Actions“ zwei Secrets anlegen: `CLOUDFLARE_API_TOKEN` und `CLOUDFLARE_ACCOUNT_ID` (die Account-ID steht im Cloudflare-Dashboard).
 
-Danach veröffentlicht jeder Push auf `main` die Seite. [`wrangler.jsonc`](wrangler.jsonc) verbindet beide Domains, jeweils mit und ohne `www`.
+Das Repo nicht zusätzlich in Cloudflare importieren, sonst wird jede Änderung doppelt veröffentlicht. [`wrangler.jsonc`](wrangler.jsonc) verbindet beide Domains, jeweils mit und ohne `www`.
+
+## Automatisch aktuell bleiben
+
+Die GitHub Action in [`.github/workflows/portfolio.yml`](.github/workflows/portfolio.yml) testet, baut und veröffentlicht die Seite: jede Nacht, bei jedem Push auf `main` und von Hand über „Actions → Portfolio bauen → Run workflow“. Solange die beiden Secrets fehlen, baut sie nur und zeigt eine Warnung.
+
+GitHub schaltet nächtliche Läufe in öffentlichen Repos ab, wenn dort 60 Tage nichts passiert. Unter „Actions“ lassen sie sich wieder einschalten.
