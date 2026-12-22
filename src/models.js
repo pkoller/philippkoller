@@ -18,8 +18,9 @@ const SCENES = {
     center: 0.54,
     surface: 1, // Wand dahinter
     smooth: false,
-    mouse: (x, y) => ({ yaw: (0.5 - x) * 2, pitch: (y - 0.5) * 1.1 }),
+    mouse: (x, y) => ({ yaw: (0.5 - x) * TURN, pitch: (y - 0.5) * 1.1 }), // in der Mitte von vorne, am Rand von hinten
     idle: (seconds) => ({ yaw: 0.72 * Math.sin(seconds / 1.3), pitch: -0.12 + 0.2 * Math.cos(seconds / 1.3) }),
+    returns: true, // dreht sich ohne Maus zurück nach vorne
   },
   viewer: {
     size: [1.2, 1.5, 1.2],
@@ -60,6 +61,7 @@ uniform sampler2DShadow shadows;
 uniform vec3 sun, eye, ground;
 uniform int surface; // 0 Modell, 1 Wand, 2 Raster
 uniform bool smoothly;
+uniform float facing; // 1 = Blick auf die Wand, 0 = an ihr entlang oder von hinten
 out vec4 color;
 
 void main() {
@@ -69,7 +71,7 @@ void main() {
     open += texture(shadows, vec3(shadowSpot.xy + shift, shadowSpot.z - 0.006)) / 9.0;
   }
   if (surface == 1) {
-    color = vec4(ground * mix(0.78, 1.0, open), 1);
+    color = vec4(ground * mix(1.0 - 0.22 * facing, 1.0, open), 1);
     return;
   }
   if (surface == 2) {
@@ -84,9 +86,10 @@ void main() {
   vec3 n = normalize(smoothly ? normal : cross(dFdx(world), dFdy(world)));
   if (dot(n, view) < 0.0) n = -n;
   float direct = max(dot(n, sun), 0.0) * open;
-  float deep = smoothly ? 1.0 : mix(0.45, 1.0, smoothstep(0.0, 0.16, world.z)); // zwischen den Zacken kommt weniger Licht an
+  float back = smoothly ? 0.0 : step(n.z, -0.5); // dorthin scheint keine Sonne
+  float deep = smoothly || back > 0.0 ? 1.0 : mix(0.45, 1.0, smoothstep(0.0, 0.16, world.z)); // zwischen den Zacken kommt weniger Licht an
   float front = dot(n, view);
-  float sky = smoothly ? 0.1 + 0.1 * n.y + 0.42 * front * front : (0.34 + 0.14 * n.y + 0.12 * front) * deep;
+  float sky = smoothly ? 0.1 + 0.1 * n.y + 0.42 * front * front : (0.34 + 0.14 * n.y + 0.12 * front + 0.3 * back * front * front) * deep;
   float shine = pow(max(dot(n, normalize(sun + view)), 0.0), 24.0) * open;
   vec3 lit = pow(paint, vec3(2.2)) * (sky + (smoothly ? 0.75 : 1.15) * direct) + 0.05 * shine;
   color = vec4(pow(min(lit, 1.0), vec3(1.0 / 2.2)), 1);
@@ -189,7 +192,9 @@ function start(canvas, file) {
     gl.uniform1i(u.smoothly, settings.smooth);
     gl.uniform1i(u.surface, settings.surface);
     gl.uniform1f(u.scale, settings.surface === 1 ? 12 : 1.52);
-    drawSurface();
+    const facing = Math.cos(yaw) * Math.cos(pitch);
+    gl.uniform1f(u.facing, Math.max(0, Math.min(1, facing * 4)));
+    if (settings.surface !== 1 || facing > 0) drawSurface(); // von hinten verdeckt die Wand nichts
     gl.uniform1i(u.surface, 0);
     gl.uniform1f(u.scale, 0.0001);
     drawModel();
@@ -202,7 +207,7 @@ function start(canvas, file) {
     if (!calm.matches) {
       if (!mouse) seconds += passed;
       const aim = mouse ?? settings.idle(seconds);
-      const ease = 1 - Math.exp(-8 * passed);
+      const ease = 1 - Math.exp((mouse ? -8 : -4) * passed);
       // Auf dem kürzesten Weg, auch über eine volle Drehung hinweg
       const rest = aim.yaw - view.yaw;
       view.yaw += (rest - TURN * Math.round(rest / TURN)) * ease;
@@ -221,7 +226,10 @@ function start(canvas, file) {
     const box = shot.getBoundingClientRect();
     mouse = settings.mouse((event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height);
   });
-  shot.addEventListener("pointerleave", () => (mouse = null));
+  shot.addEventListener("pointerleave", () => {
+    mouse = null;
+    if (settings.returns) seconds = 0;
+  });
   calm.addEventListener("change", request);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;

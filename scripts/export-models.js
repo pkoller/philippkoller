@@ -37,8 +37,7 @@ async function wallArt() {
   for (const { piece, verts, tris } of pieces) {
     const first = points.length / 4;
     for (const [x, y, z] of verts) points.push((x + piece.x) * scale, (y + piece.y - bottom) * scale, z * scale, piece.color);
-    // Die Rückseite an der Wand sieht niemand
-    for (const triangle of tris) if (triangle.some((i) => verts[i][2] > 0.01)) indices.push(...triangle.map((i) => i + first));
+    for (const triangle of tris) indices.push(...triangle.map((i) => i + first));
   }
   await save("wall-art-generator.bin", settings.palette, points, indices);
 }
