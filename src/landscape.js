@@ -3,7 +3,7 @@
 // Gezeichnet wird nur, solange sich etwas bewegt.
 
 import { colorOf, createShape, spread } from "./mountains.js";
-import { FOCAL, cameraMatrix, program, readColor } from "./painter.js";
+import { FOCAL, cameraMatrix, program, readColor } from "./webgl.js";
 
 const GRID = 96; // Unterteilungen pro Berg und Richtung
 const HEIGHT = 1.12; // Höhe bei Komplexität 100

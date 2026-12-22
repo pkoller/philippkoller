@@ -50,7 +50,7 @@ async function build() {
   await rm(dist, { recursive: true, force: true });
   await mkdir(join(dist, "shots"), { recursive: true });
   await Promise.all([
-    ...["pk-ui.css", "style.css", "sort.js", "timeline.js", "painter.js", "charts.js", "mountains.js", "landscape.js", "icon.svg"].map((file) => cp(join(root, "src", file), join(dist, file))),
+    ...["pk-ui.css", "style.css", "sort.js", "mountains.js", "webgl.js", "landscape.js", "icon.svg"].map((file) => cp(join(root, "src", file), join(dist, file))),
     ...shown
       .filter((project) => project.image)
       .map(({ image }) => cp(join(root, "src/shots", image), join(dist, "shots", image))),

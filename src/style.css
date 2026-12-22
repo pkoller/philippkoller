@@ -229,12 +229,10 @@ ol {
   object-fit: cover;
 }
 
-.shot path,
-.detail path {
-  fill: none;
+.shot path {
+  fill: color-mix(in srgb, var(--pk-accent) 20%, transparent);
   stroke: var(--pk-accent);
   stroke-width: 2;
-  vector-effect: non-scaling-stroke;
 }
 
 .about h2 {
@@ -276,10 +274,6 @@ ol {
   font-variant-numeric: tabular-nums;
 }
 
-.stat[data-stat="complexity"] {
-  grid-column: 1 / -1;
-}
-
 .stat dt {
   color: var(--pk-muted);
   font-size: 0.9375rem;
@@ -293,29 +287,6 @@ ol {
   font: 700 1.75rem/1.1 var(--pk-display);
 }
 
-.stat .detail {
-  color: var(--pk-muted);
-  font-size: 0.9375rem;
-}
-
-.detail svg,
-.detail canvas {
-  display: block;
-  width: 100%;
-  height: 4rem;
-  margin-block: 0.25rem 0.5rem;
-}
-
-/* charts.js liest hier die Farben für Fläche und Linie */
-.detail canvas {
-  background: var(--pk-ground);
-  color: var(--pk-accent);
-}
-
-.detail .replaced {
-  display: none;
-}
-
 /* Der Wert, nach dem gerade sortiert ist, tritt hervor */
 [data-sorted="complexity"] [data-stat="complexity"] dt,
 [data-sorted="commits"] [data-stat="commits"] dt {
@@ -323,49 +294,10 @@ ol {
   font-weight: 700;
 }
 
-/* Handy: Komplexität, Linienbild und Commits in einer Zeile */
 @media (max-width: 39.99rem) {
   .project {
     gap: 0.875rem;
     padding-block: 1.5rem;
-  }
-
-  .stats {
-    grid-template:
-      "label chart commits" auto
-      "value chart commits" auto
-      "detail detail detail" auto / auto minmax(0, 1fr) auto;
-    gap: 0 1rem;
-  }
-
-  .stat[data-stat="complexity"],
-  .stat .detail {
-    display: contents;
-  }
-
-  .stat[data-stat="complexity"] dt {
-    grid-area: label;
-  }
-
-  .stat[data-stat="complexity"] dd {
-    grid-area: value;
-  }
-
-  .stat[data-stat="commits"] {
-    grid-area: commits;
-  }
-
-  .detail svg,
-  .detail canvas {
-    grid-area: chart;
-    align-self: end;
-    height: 3rem;
-    margin: 0;
-  }
-
-  .detail span {
-    grid-area: detail;
-    margin-top: 0.25rem;
   }
 }
 

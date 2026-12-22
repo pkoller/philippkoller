@@ -6,7 +6,6 @@ import { mkdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { analyze, isOwnCode } from "./complexity.js";
-import { collectHistory } from "./history.js";
 
 const run = promisify(execFile);
 
@@ -40,11 +39,10 @@ async function checkout(user, repo, cacheDir) {
 
 export async function collectStats({ user, repo, ignore, cacheDir }) {
   const dir = await checkout(user, repo, cacheDir);
-  const [commits, updated, tree, history] = await Promise.all([
+  const [commits, updated, tree] = await Promise.all([
     git(["rev-list", "--count", "HEAD"], dir),
     git(["log", "-1", "--format=%ct"], dir), // Zeitpunkt des letzten Commits in Sekunden
     git(["ls-files", "-z"], dir),
-    collectHistory({ dir, git, ignore }),
   ]);
 
   const paths = tree.split("\0").filter((path) => path && isOwnCode(path, ignore));
@@ -54,5 +52,5 @@ export async function collectStats({ user, repo, ignore, cacheDir }) {
     if ((await stat(file)).isFile()) files.push({ path, source: await readFile(file, "utf8") });
   }
 
-  return { commits: Number(commits), updated: Number(updated), history, ...analyze(files) };
+  return { commits: Number(commits), updated: Number(updated), ...analyze(files) };
 }

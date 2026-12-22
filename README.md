@@ -20,7 +20,7 @@ Nur öffentliche Repos funktionieren. Der Build lädt sie ohne Anmeldung, damit 
 | Breite | Commits, gedämpft, damit kleine Projekte sichtbar bleiben |
 | Farbe | letzter Commit: gelb ist gerade aktiv, grün etwa sechs Wochen her, blass länger als ein Jahr |
 
-Die kleinen Verläufe neben den Projekten zeichnet [`src/charts.js`](src/charts.js). Gipfel sind Arbeitsschübe (Commits und geänderte Verzweigungen, berechnet in [`scripts/history.js`](scripts/history.js)), die Grundhöhe ist die Komplexität zu dieser Zeit. Ohne WebGL 2 erscheint beides als einfaches Linienbild.
+Ohne WebGL 2 erscheint dieselbe Bergkette als einfaches Linienbild.
 
 ## Bauen und ansehen
 

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { renderPage, renderProjectPage } from "../scripts/page.js";
 
 const config = { name: "Test", githubUser: "user", canonicalUrl: "https://example.com/" };
-const stats = { score: 50, commits: 3, updated: 1781000000, decisions: 4, files: 1, history: [{ day: "2026-06-09", effort: 4.5, score: 50 }] };
+const stats = { score: 50, commits: 3, updated: 1781000000, decisions: 4, files: 1 };
 const project = (extra) => ({ repo: "Mein_Repo", title: "A & B", description: "Text", stats, ...extra });
 const home = (item) => renderPage({ config, projects: [item], builtAt: new Date("2026-12-22") });
 
@@ -38,11 +38,8 @@ test("jeder Sortier-Button findet seinen Wert am Projekt", () => {
   for (const key of keys) assert.match(html, new RegExp(`<li class="project"[^>]* data-${key}="\\d+"`));
 });
 
-test("Startseite liefert Landschaft und Verlauf ihre Werte und ein Ersatzbild", () => {
+test("Startseite liefert der Landschaft ihre Werte und ein Ersatzbild", () => {
   const html = home(project());
-  assert.match(html, /data-from="2026-06-09" data-to="2026-12-22"/);
-  assert.match(html, /data-history="2026-06-09 4.5 50"/);
   assert.match(html, /data-fresh="0\.\d{3}"/);
   assert.match(html, /<noscript><svg class="lines"/);
-  assert.match(html, /Arbeitsschübe seit Juni 2026/);
 });
