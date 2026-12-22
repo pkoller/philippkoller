@@ -212,6 +212,7 @@ ol {
 }
 
 .shot {
+  position: relative;
   display: block;
   align-self: start;
   overflow: hidden;
@@ -221,12 +222,20 @@ ol {
 }
 
 .shot img,
+.shot video,
 .shot svg {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 8 / 5;
   object-fit: cover;
+}
+
+.shot canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .shot path {

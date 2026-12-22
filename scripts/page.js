@@ -65,18 +65,27 @@ ${extra}
   <link rel="stylesheet" href="style.css">`;
 }
 
+/** Vorschau eines Projekts: Video, live gezeichnet, Bild oder sein Berg. */
+function preview(project, builtAt) {
+  if (!project.image) {
+    return `<svg viewBox="0 0 240 150" aria-hidden="true">${outline(project, builtAt, { center: 120, radius: 130, baseline: 130, height: 110 })}</svg>`;
+  }
+  const image = `shots/${esc(project.image)}`;
+  if (project.video) {
+    return `<video src="shots/${esc(project.video)}" poster="${image}" width="640" height="400" muted loop playsinline disablepictureinpicture preload="none"></video>`;
+  }
+  const picture = `<img src="${image}" width="960" height="600" alt="" loading="lazy">`;
+  return project.live ? `${picture}<canvas data-live="${esc(project.live)}"></canvas>` : picture;
+}
+
 function projectItem(project, config, builtAt) {
   const { stats } = project;
   const code = `https://github.com/${config.githubUser}/${project.repo}`;
   const main = isEmbedded(project) ? slug(project) : (project.url ?? code);
 
-  const image = project.image
-    ? `<img src="shots/${esc(project.image)}" width="960" height="600" alt="" loading="lazy">`
-    : `<svg viewBox="0 0 240 150" aria-hidden="true">${outline(project, builtAt, { center: 120, radius: 130, baseline: 130, height: 110 })}</svg>`;
-
   return `
       <li class="project" id="${esc(slug(project))}" data-complexity="${stats.score}" data-commits="${stats.commits}" data-updated="${stats.updated}" data-fresh="${freshOf(project, builtAt).toFixed(3)}">
-        <a class="shot" href="${esc(main)}" tabindex="-1" aria-hidden="true">${image}</a>
+        <a class="shot" href="${esc(main)}" tabindex="-1" aria-hidden="true">${preview(project, builtAt)}</a>
         <div class="about">
           <h2><a href="${esc(main)}">${esc(project.title)}</a></h2>
           <p>${esc(project.description)}</p>
@@ -111,6 +120,7 @@ ${head({
   })}
   <script src="sort.js" type="module"></script>
   <script src="landscape.js" type="module"></script>
+  <script src="previews.js" type="module"></script>${projects.some(({ live }) => live === "joy-division") ? '\n  <script src="joy-division.js" type="module"></script>' : ""}
 </head>
 <body class="pk-page">
   <header class="pk-header">

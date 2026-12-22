@@ -57,3 +57,11 @@ test("Impressum und Datenschutz sind verlinkt und nennen den Kontakt", () => {
     assert.doesNotMatch(legal, /undefined/);
   }
 });
+
+test("Vorschau ist Video, live gezeichnet oder Bild", () => {
+  const image = "a.jpg";
+  assert.match(home(project({ image, video: "a.mp4" })), /<video src="shots\/a\.mp4" poster="shots\/a\.jpg"[^>]* muted loop playsinline/);
+  assert.match(home(project({ image, live: "joy-division" })), /<img src="shots\/a\.jpg"[^>]*><canvas data-live="joy-division">/);
+  assert.match(home(project({ image, live: "joy-division" })), /src="joy-division\.js"/);
+  assert.doesNotMatch(home(project({ image })), /<video|<canvas data-live|joy-division\.js/);
+});

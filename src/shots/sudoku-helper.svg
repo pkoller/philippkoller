@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="960" height="600"><style>
+*{animation:0s linear infinite}
+svg *{animation-duration:12s}
+text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.ink text{font-size:14.5px;font-weight:700;text-anchor:middle;fill:#1c1f26}
+.paper{animation-name:paper}.table,.shade,.finder{opacity:0;animation-name:photo}.flash{opacity:0;animation-name:flash}
+.r{opacity:0;fill:#cfdbfb}.scan{opacity:0;animation-name:scan}.block{animation-name:hint}.src{animation-name:src}
+.ray{stroke-dasharray:180;animation-name:ray}.answer{animation-name:answer;transform-origin:0 0}.cut{animation-name:cut;opacity:0}
+.step circle{fill:#fff}.step text{fill:#fff;font-size:13px;font-weight:600}.step .n{fill:#3559c7;font-size:12.5px;font-weight:700;text-anchor:middle}
+.step{opacity:.45}.step:last-of-type{opacity:1}
+@keyframes paper{0%{transform:rotate(-11deg) skewX(5deg) scale(.7)}18%{transform:rotate(-8deg) skewX(4deg) scale(.76)}25%,100%{transform:none}}
+@keyframes photo{0%,17%{opacity:1}23%,100%{opacity:0}}
+@keyframes flash{0%,14.5%{opacity:0}15.5%{opacity:.95}19%,100%{opacity:0}}
+@keyframes scan{0%,24%{opacity:0;transform:translateY(-90px)}25%{opacity:1;transform:translateY(-90px)}36%{opacity:1;transform:translateY(90px)}37%,100%{opacity:0;transform:translateY(90px)}}
+@keyframes hint{0%,47%{opacity:0}50%,100%{opacity:1}}
+@keyframes src{0%,53%{opacity:0}56%,100%{opacity:1}}
+@keyframes ray{0%,57%{stroke-dashoffset:180}65%,100%{stroke-dashoffset:0}}
+@keyframes answer{0%,69%{opacity:0;transform:scale(.2)}72%{opacity:1;transform:scale(1.35)}74.5%,100%{opacity:1;transform:none}}
+@keyframes cut{0%{opacity:1}2.5%,96%{opacity:0}100%{opacity:1}}
+@keyframes s1{0%,22%{opacity:1}25%,97%{opacity:.45}100%{opacity:1}}
+@keyframes s2{0%,22%{opacity:.45}25%,44%{opacity:1}47%,100%{opacity:.45}}
+@keyframes s3{0%,44%{opacity:.45}47%,97%{opacity:1}100%{opacity:.45}}
+@keyframes r0{0%,25.0%{opacity:0}26.0%,40%{opacity:1}44%,100%{opacity:0}}@keyframes r1{0%,26.2%{opacity:0}27.2%,40%{opacity:1}44%,100%{opacity:0}}@keyframes r2{0%,27.4%{opacity:0}28.4%,40%{opacity:1}44%,100%{opacity:0}}@keyframes r3{0%,28.6%{opacity:0}29.6%,40%{opacity:1}44%,100%{opacity:0}}@keyframes r4{0%,29.8%{opacity:0}30.8%,40%{opacity:1}44%,100%{opacity:0}}@keyframes r5{0%,31.0%{opacity:0}32.0%,40%{opacity:1}44%,100%{opacity:0}}@keyframes r6{0%,32.2%{opacity:0}33.2%,40%{opacity:1}44%,100%{opacity:0}}@keyframes r7{0%,33.4%{opacity:0}34.4%,40%{opacity:1}44%,100%{opacity:0}}@keyframes r8{0%,34.6%{opacity:0}35.6%,40%{opacity:1}44%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){svg *{animation:none!important}}
+</style>
+<defs><clipPath id="c"><rect width="200" height="200"/></clipPath><linearGradient id="g" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#20140a" stop-opacity=".5"/></linearGradient></defs>
+<rect width="320" height="200" fill="#3559c7"/>
+<g clip-path="url(#c)"><rect width="200" height="200" fill="#f4f5f8"/><rect class="table" width="200" height="200" fill="#7a5b43"/>
+<g transform="translate(100 100)"><g class="paper"><rect x="-106" y="-106" width="212" height="212" fill="#fff"/>
+<g class="r" style="animation-name:r0"><rect x="-69" y="-89" width="18" height="18"/><rect x="-9" y="-89" width="18" height="18"/><rect x="31" y="-89" width="18" height="18"/><rect x="51" y="-89" width="18" height="18"/></g><g class="r" style="animation-name:r1"><rect x="-89" y="-69" width="18" height="18"/><rect x="-49" y="-69" width="18" height="18"/><rect x="-29" y="-69" width="18" height="18"/><rect x="71" y="-69" width="18" height="18"/></g><g class="r" style="animation-name:r2"><rect x="-69" y="-49" width="18" height="18"/><rect x="-9" y="-49" width="18" height="18"/><rect x="71" y="-49" width="18" height="18"/></g><g class="r" style="animation-name:r3"><rect x="-49" y="-29" width="18" height="18"/><rect x="31" y="-29" width="18" height="18"/><rect x="51" y="-29" width="18" height="18"/></g><g class="r" style="animation-name:r4"><rect x="-69" y="-9" width="18" height="18"/><rect x="31" y="-9" width="18" height="18"/><rect x="71" y="-9" width="18" height="18"/></g><g class="r" style="animation-name:r5"><rect x="-89" y="11" width="18" height="18"/><rect x="-69" y="11" width="18" height="18"/><rect x="-9" y="11" width="18" height="18"/><rect x="51" y="11" width="18" height="18"/></g><g class="r" style="animation-name:r6"><rect x="-89" y="31" width="18" height="18"/><rect x="-29" y="31" width="18" height="18"/></g><g class="r" style="animation-name:r7"><rect x="-89" y="51" width="18" height="18"/><rect x="-49" y="51" width="18" height="18"/><rect x="-9" y="51" width="18" height="18"/><rect x="31" y="51" width="18" height="18"/></g><g class="r" style="animation-name:r8"><rect x="-9" y="71" width="18" height="18"/><rect x="11" y="71" width="18" height="18"/><rect x="31" y="71" width="18" height="18"/></g><rect class="block" x="-30" y="-30" width="60" height="60" fill="#ffeeb0"/>
+<g class="src" fill="#a9dfb7"><rect x="50" y="-30" width="20" height="20"/><rect x="-30" y="-70" width="20" height="20"/><rect x="10" y="70" width="20" height="20"/></g>
+<path d="M-70 -90V90M-90 -70H90M-50 -90V90M-90 -50H90M-10 -90V90M-90 -10H90M10 -90V90M-90 10H90M50 -90V90M-90 50H90M70 -90V90M-90 70H90" stroke="#b9bfca" stroke-width=".8" fill="none"/><path d="M-90 -90V90M-90 -90H90M-30 -90V90M-90 -30H90M30 -90V90M-90 30H90M90 -90V90M-90 90H90" stroke="#2a2f3a" stroke-width="2" fill="none"/>
+<g fill="none" stroke="#18833a" stroke-width="3" stroke-opacity=".55" stroke-linecap="round"><path class="ray" d="M51 -20H-28"/><path class="ray" d="M-20 -51V28"/><path class="ray" d="M20 71V-28"/></g>
+<g class="ink"><text x="-60" y="-74.8">9</text><text x="0" y="-74.8">5</text><text x="40" y="-74.8">1</text><text x="60" y="-74.8">2</text><text x="-80" y="-54.8">6</text><text x="-40" y="-54.8">5</text><text x="-20" y="-54.8">7</text><text x="80" y="-54.8">4</text><text x="-60" y="-34.8">1</text><text x="0" y="-34.8">3</text><text x="80" y="-34.8">6</text><text x="-40" y="-14.8">4</text><text x="40" y="-14.8">2</text><text x="60" y="-14.8">7</text><text x="-60" y="5.2">5</text><text x="40" y="5.2">3</text><text x="80" y="5.2">8</text><text x="-80" y="25.2">9</text><text x="-60" y="25.2">2</text><text x="0" y="25.2">4</text><text x="60" y="25.2">6</text><text x="-80" y="45.2">5</text><text x="-20" y="45.2">2</text><text x="-80" y="65.2">3</text><text x="-40" y="65.2">9</text><text x="0" y="65.2">8</text><text x="40" y="65.2">6</text><text x="0" y="85.2">9</text><text x="20" y="85.2">7</text><text x="40" y="85.2">4</text></g>
+<g class="answer"><rect x="-10" y="-10" width="20" height="20" rx="3" fill="#18833a"/><text y="5.6" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">7</text></g></g>
+<rect class="scan" x="-100" y="-2" width="200" height="4" fill="#3559c7"/></g>
+<rect class="shade" width="200" height="200" fill="url(#g)"/><path class="finder" d="M14 38V14H38M162 14H186V38M186 162V186H162M38 186H14V162" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect class="flash" width="200" height="200" fill="#fff"/><rect class="cut" width="200" height="200" fill="#f4f5f8"/></g>
+<g class="step" style="animation-name:s1"><circle cx="220" cy="48" r="10"/><text class="n" x="220" y="52.6">1</text><text x="236" y="45.5">Foto</text><text x="236" y="60.5">machen</text></g><g class="step" style="animation-name:s2"><circle cx="220" cy="100" r="10"/><text class="n" x="220" y="104.6">2</text><text x="236" y="97.5">Ziffern</text><text x="236" y="112.5">erkennen</text></g><g class="step" style="animation-name:s3"><circle cx="220" cy="152" r="10"/><text class="n" x="220" y="156.6">3</text><text x="236" y="149.5">Tipp</text><text x="236" y="164.5">erhalten</text></g>
+</svg>

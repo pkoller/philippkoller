@@ -25,8 +25,13 @@ function check(project) {
   if (project.url && !project.url.startsWith("https://")) {
     throw new Error(`portfolio.config.js: Die url von "${project.repo}" muss mit https:// beginnen.`);
   }
-  if (project.image && !existsSync(join(root, "src/shots", project.image))) {
-    throw new Error(`portfolio.config.js: Das Bild src/shots/${project.image} gibt es nicht.`);
+  for (const file of [project.image, project.video]) {
+    if (file && !existsSync(join(root, "src/shots", file))) {
+      throw new Error(`portfolio.config.js: Die Datei src/shots/${file} gibt es nicht.`);
+    }
+  }
+  if ((project.video || project.live) && !project.image) {
+    throw new Error(`portfolio.config.js: Bei "${project.repo}" fehlt "image", das Standbild zur Vorschau.`);
   }
 }
 
@@ -51,10 +56,11 @@ async function build() {
   await rm(dist, { recursive: true, force: true });
   await mkdir(join(dist, "shots"), { recursive: true });
   await Promise.all([
-    ...["pk-ui.css", "style.css", "sort.js", "mountains.js", "webgl.js", "landscape.js", "icon.svg"].map((file) => cp(join(root, "src", file), join(dist, file))),
+    ...["pk-ui.css", "style.css", "sort.js", "mountains.js", "webgl.js", "landscape.js", "previews.js", "joy-division.js", "icon.svg"].map((file) => cp(join(root, "src", file), join(dist, file))),
     ...shown
-      .filter((project) => project.image)
-      .map(({ image }) => cp(join(root, "src/shots", image), join(dist, "shots", image))),
+      .flatMap(({ image, video }) => [image, video])
+      .filter(Boolean)
+      .map((file) => cp(join(root, "src/shots", file), join(dist, "shots", file))),
     writeFile(join(dist, "index.html"), renderPage({ config, projects, builtAt })),
     writeFile(join(dist, "impressum.html"), renderLegalPage({ config, projects, title: "Impressum", content: imprint(config), builtAt })),
     writeFile(join(dist, "datenschutz.html"), renderLegalPage({ config, projects, title: "Datenschutz", content: privacy(config), builtAt })),

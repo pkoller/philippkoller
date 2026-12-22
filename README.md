@@ -10,6 +10,16 @@ Ein Projekt mit `url` lädt unter der Kopfleiste des Portfolios, mit Portfolio-B
 
 Nur öffentliche Repos funktionieren. Der Build lädt sie ohne Anmeldung, damit nichts Privates auf der Seite landet.
 
+## Vorschau in der Projektliste
+
+Die Dateien liegen in `src/shots`, welche ein Projekt zeigt, steht in `portfolio.config.js`:
+
+- `image`: ein Bild, 960 × 600. Auch ein animiertes SVG geht, zum Beispiel `sudoku-helper.svg`.
+- `video`: eine Schleife ohne Ton, 640 × 400, H.264. `image` ist dann das erste Bild davon. [`src/previews.js`](src/previews.js) spielt sie nur ab, solange man sie sieht.
+- `live`: läuft direkt auf der Seite. Bisher nur `joy-division` ([`src/joy-division.js`](src/joy-division.js)), kippbar mit der Maus.
+
+Wer im System weniger Bewegung eingestellt hat, sieht Standbilder.
+
 ## 3D-Landschaft im Kopf der Startseite
 
 [`src/landscape.js`](src/landscape.js) zeichnet jedes Projekt als Berg, von links nach rechts in der Reihenfolge der Liste. Ein Klick scrollt zum Projekt. Wie aus den Zahlen ein Berg wird, steht in [`src/mountains.js`](src/mountains.js):

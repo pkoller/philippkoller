@@ -10,6 +10,10 @@
 //   embed        false = „Seite öffnen“ führt direkt zur url. Sonst lädt das
 //                Projekt unter der Kopfleiste des Portfolios.
 //   image        Vorschaubild aus src/shots (optional, 960 × 600)
+//   video        kurze Schleife ohne Ton aus src/shots (optional, 640 × 400).
+//                image ist dann das Standbild davor.
+//   live         Name einer Vorschau, die auf der Seite selbst läuft (optional).
+//                Bisher gibt es "joy-division", siehe src/joy-division.js.
 //   ignore       Pfade, die nicht zur Komplexität zählen (optional), z. B.
 //                generierte Dateien. Fremdcode in vendor/, lib/ und
 //                node_modules/ wird immer ausgelassen.
@@ -36,7 +40,7 @@ export default {
       description:
         "Sudoku fotografieren, Ziffern erkennen lassen und den nächsten logischen Schritt erklärt bekommen. Läuft offline und direkt am Handy.",
       url: "https://pkoller.github.io/sudoku_helper/",
-      image: "sudoku-helper.jpg",
+      image: "sudoku-helper.svg",
     },
     {
       show: true,
@@ -46,6 +50,7 @@ export default {
         "Öffnet STL- und 3MF-Dateien für den 3D-Druck am Handy oder Computer. Teile lassen sich ausblenden, um in Baugruppen hineinzuschauen.",
       url: "https://pkoller.github.io/Viewer_of_things/",
       image: "viewer-of-things.jpg",
+      video: "viewer-of-things.mp4",
     },
     {
       show: true,
@@ -66,6 +71,7 @@ export default {
         "Wandbilder für den 3D-Druck gestalten: Muster, Formen und Farben wählen, in 3D ansehen und als fertiges Druckpaket herunterladen.",
       url: "https://gen-wallart.pages.dev/",
       image: "wall-art-generator.jpg",
+      video: "wall-art-generator.mp4",
     },
     {
       show: true,
@@ -75,6 +81,7 @@ export default {
         "Macht aus einer eigenen Form ein Linienbild im Stil des Joy-Division-Covers. Richtung, Neigung und Zahl der Linien lassen sich einstellen.",
       url: "https://pkoller.github.io/Joy_division_generator/",
       image: "joy-division-generator.jpg",
+      live: "joy-division",
     },
     {
       show: true,
@@ -99,6 +106,7 @@ export default {
       description:
         "Diese Seite. Sie zeigt ausgewählte GitHub-Projekte und misst bei jedem Build, wie komplex ihr Code ist.",
       image: "portfolio.jpg",
+      video: "portfolio.mp4",
       ignore: ["src/pk-ui.css"], // Kopie aus dem Repo pk-ui
     },
 
