@@ -17,7 +17,8 @@
 //                wie viel Prozent davon oben und links stehen bleiben, zum
 //                Beispiel ein Menü.
 //   live         Name einer Vorschau, die auf der Seite selbst läuft (optional).
-//                Bisher gibt es "joy-division", siehe src/joy-division.js.
+//                Es gibt "joy-division" (src/joy-division.js) und "landscape",
+//                die 3D-Landschaft aus dem Kopf der Seite (src/landscape.js).
 //   ignore       Pfade, die nicht zur Komplexität zählen (optional), z. B.
 //                generierte Dateien. Fremdcode in vendor/, lib/ und
 //                node_modules/ wird immer ausgelassen.
@@ -112,7 +113,7 @@ export default {
       description:
         "Diese Seite. Sie zeigt ausgewählte GitHub-Projekte und misst bei jedem Build, wie komplex ihr Code ist.",
       image: "portfolio.jpg",
-      video: "portfolio.mp4",
+      live: "landscape",
       ignore: ["src/pk-ui.css"], // Kopie aus dem Repo pk-ui
     },
 

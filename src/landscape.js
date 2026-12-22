@@ -1,11 +1,13 @@
 // 3D-Landschaft im Kopf der Startseite: jedes Projekt ein Berg, in der Reihenfolge der Liste.
 // Beim Überfahren erscheint der Name über dem Gipfel, ein Klick scrollt zum Projekt in der Liste.
 // Gezeichnet wird nur, solange sich etwas bewegt.
+// Dieselbe Landschaft läuft klein noch einmal als Vorschau des Portfolios in der Projektliste.
 
 import { colorOf, createShape, noise, spread } from "./mountains.js";
 import { FOCAL, cameraMatrix, program, readColor, sunMatrix } from "./webgl.js";
 
 const CELLS = 128; // Unterteilungen pro Berg und Richtung, bei vielen Projekten weniger
+const SMALL_CELLS = 64; // in der Vorschau
 const HEIGHT = 1.12; // Höhe bei Komplexität 100
 const LIFT = 1.1; // so viel höher wird der gewählte Berg
 const ROW_GAP = 0.8; // Abstand der Reihen in die Tiefe
@@ -127,8 +129,11 @@ function createRelief(name, cells) {
   return { data, heightAt: (u, v) => (Math.abs(u) > 1 || Math.abs(v) > 1 ? 0 : heights[nearest(v) * size + nearest(u)]) };
 }
 
+let grain;
+
 /** Körnung des Gesteins als nahtlose Kachel. Einmal gerechnet statt für jeden Bildpunkt neu. */
 function createGrain() {
+  if (grain) return grain;
   const values = new Float32Array(GRAIN_SIZE * GRAIN_SIZE);
   for (const [fields, share] of [[16, 0.5], [32, 0.28], [64, 0.22]]) {
     for (let y = 0; y < GRAIN_SIZE; y++) {
@@ -143,11 +148,11 @@ function createGrain() {
       pixels.set([at(x, y) * 255, ...slopes.map((slope) => Math.max(0, Math.min(255, 127.5 + slope * 640))), 255], (y * GRAIN_SIZE + x) * 4);
     }
   }
-  return pixels;
+  return (grain = pixels);
 }
 
-function createLandscape(stage, list) {
-  const link = stage.querySelector("a");
+/** stage: Rahmen für die Namen. link: Fläche, auf der gezeichnet wird. small: Vorschau in der Liste, dort führt der Klick wie bei jedem Bild zum Projekt. */
+function createLandscape(stage, link, { small = false } = {}) {
   const canvas = document.createElement("canvas");
   const gl = canvas.getContext("webgl2", { antialias: true, alpha: false });
   if (!gl) throw new Error("WebGL 2 fehlt", { cause: "missing" });
@@ -169,10 +174,10 @@ function createLandscape(stage, list) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, shadowTarget);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadowMap, 0);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  const ground = readColor(stage, "backgroundColor");
-  const light = readColor(stage, "color");
+  const ground = readColor(header, "backgroundColor");
+  const light = readColor(header, "color");
 
-  const cells = list.children.length > 12 ? CELLS * 0.75 : CELLS;
+  const cells = small ? SMALL_CELLS : list.children.length > 12 ? CELLS * 0.75 : CELLS;
   const points = [];
   const triangles = [];
   for (let j = 0; j <= cells; j++) {
@@ -233,7 +238,9 @@ function createLandscape(stage, list) {
     };
   });
 
+  const [zoom, raise] = small ? [1, 0.07] : [ZOOM, RAISE]; // in der Vorschau fehlt die Legende darunter, alles soll ins Bild passen
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const touch = matchMedia("(hover: none)");
   const pointer = { x: 0, y: 0, inside: false };
   const view = { yaw: 0, pitch: 0, focus: 0, intro: 0 };
   let size = { width: 1, height: 1, ratio: 1 };
@@ -243,6 +250,7 @@ function createLandscape(stage, list) {
   let shadowsOf = ""; // Stand, für den die Schatten gerechnet sind
   let camera;
   let active = null;
+  let visible = !small;
   let frame = 0;
   let last = 0;
 
@@ -283,7 +291,7 @@ function createLandscape(stage, list) {
   function pick() {
     if (!pointer.inside) return null;
     let near = null;
-    let nearest = REACH;
+    let nearest = small ? REACH / 3 : REACH;
     for (const mountain of [...mountains].sort((a, b) => b.z - a.z)) {
       const { top, bottom } = extentAt(mountain, pointer.x);
       if (pointer.y >= top && pointer.y <= bottom) return mountain;
@@ -296,6 +304,7 @@ function createLandscape(stage, list) {
   function select(mountain) {
     if (mountain === active) return;
     active = mountain;
+    if (small) return;
     if (mountain) link.href = `#${mountain.item.id}`;
     else link.removeAttribute("href");
   }
@@ -380,7 +389,10 @@ function createLandscape(stage, list) {
     frame = 0;
     const seconds = Math.min((now - (last || now - 16)) / 1000, 0.05);
     last = now;
-    let moving = false;
+    // Die Vorschau zeigt am Handy von selbst, was sonst die Maus macht: hin über die Berge und zurück
+    const tours = small && visible && touch.matches && !calm.matches;
+    if (tours) Object.assign(pointer, { x: size.width * (0.5 - 0.42 * Math.cos(now / 2200)), y: size.height * 0.62, inside: true, hovers: true });
+    let moving = tours;
     // Nähert sich dem Ziel unabhängig von der Bildrate gleich schnell
     const approach = (object, key, target, speed) => {
       object[key] += (target - object[key]) * (calm.matches ? 1 : 1 - Math.exp(-speed * seconds));
@@ -398,8 +410,8 @@ function createLandscape(stage, list) {
       yaw: view.yaw,
       pitch: PITCH + view.pitch,
       center: CENTER,
-      zoom: ZOOM,
-      raise: RAISE,
+      zoom,
+      raise,
     });
     for (const mountain of mountains) {
       approach(mountain, "x", mountain.aim.x, 5);
@@ -423,9 +435,9 @@ function createLandscape(stage, list) {
   /** Von links nach rechts wie in der Liste, abwechselnd hinten und vorne, damit die Berge breit genug bleiben. */
   function arrange() {
     const order = [...list.children].map((item) => mountains.find((mountain) => mountain.item === item));
-    const margin = Math.max(20, (size.width - 1152) / 2);
+    const margin = small ? 0.04 * size.width : Math.max(20, (size.width - 1152) / 2);
     const distance = (z) => FOCAL + CENTER * Math.sin(PITCH) - z * Math.cos(PITCH);
-    const unit = (2 * distance(0)) / (ZOOM * FOCAL * size.height);
+    const unit = (2 * distance(0)) / (zoom * FOCAL * size.height);
     const width = (size.width - 2 * margin) * unit;
     const rows = Math.max(1, Math.min(3, Math.ceil((1.1 * order.length) / width)));
     const front = ((rows - 1) / 2) * ROW_GAP;
@@ -455,15 +467,22 @@ function createLandscape(stage, list) {
   };
 
   link.addEventListener("pointermove", track);
-  link.addEventListener("pointerdown", (event) => {
-    track(event);
-    select(pick()); // am Handy gibt es vor dem Tipp kein Überfahren
-  });
-  link.addEventListener("click", (event) => {
-    if (!active || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    event.preventDefault();
-    active.item.scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" });
-  });
+  if (small) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) request();
+    }).observe(link);
+  } else {
+    link.addEventListener("pointerdown", (event) => {
+      track(event);
+      select(pick()); // am Handy gibt es vor dem Tipp kein Überfahren
+    });
+    link.addEventListener("click", (event) => {
+      if (!active || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      active.item.scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" });
+    });
+  }
   link.addEventListener("dragstart", (event) => event.preventDefault());
   link.addEventListener("pointerleave", (event) => event.pointerType === "mouse" && leave());
   document.addEventListener("pointerdown", (event) => !stage.contains(event.target) && leave());
@@ -475,7 +494,7 @@ function createLandscape(stage, list) {
   addEventListener("pageshow", (event) => event.persisted && leave());
 
   new ResizeObserver(() => {
-    const ratio = Math.min(devicePixelRatio, 2);
+    const ratio = small ? 2 : Math.min(devicePixelRatio, 2);
     size = { width: link.clientWidth, height: link.clientHeight, ratio };
     canvas.width = Math.round(size.width * ratio);
     canvas.height = Math.round(size.height * ratio);
@@ -489,28 +508,45 @@ function createLandscape(stage, list) {
     canvas.remove();
     showStill(stage);
   });
-  link.append(canvas);
+  link.prepend(canvas); // die Namen liegen darüber
 }
 
-/** Ohne WebGL: das Bild aus dem <noscript>. */
+/** Ohne WebGL: das Bild aus dem <noscript>, in der Vorschau das Bild darunter. */
 function showStill(stage) {
+  if (stage !== header) {
+    stage.remove();
+    return;
+  }
   stage.insertAdjacentHTML("afterbegin", stage.querySelector("noscript").textContent);
   stage.querySelector("a").remove();
   stage.querySelectorAll(".title").forEach((element) => element.remove());
 }
 
 /** Ist die Grafikkarte beim Laden gerade überlastet, scheitert der erste Versuch manchmal. */
-function start(retries) {
-  const stage = document.querySelector(".stage");
+function start(retries, ...landscape) {
   try {
-    createLandscape(stage, document.querySelector(".projects"));
+    createLandscape(...landscape);
   } catch (error) {
     if (retries > 0 && error.cause !== "missing") {
-      setTimeout(start, 400, retries - 1);
+      setTimeout(start, 400, retries - 1, ...landscape);
       return;
     }
     console.warn("3D-Landschaft nicht verfügbar:", error.message);
-    showStill(stage);
+    showStill(landscape[0]);
   }
 }
-start(2);
+
+const header = document.querySelector(".stage");
+const list = document.querySelector(".projects");
+start(2, header, header.querySelector("a"));
+
+// Die Vorschau entsteht erst, wenn man in ihre Nähe scrollt
+const preview = document.querySelector('[data-live="landscape"]');
+if (preview) {
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    start(2, preview, preview, { small: true });
+  }, { rootMargin: "150px" });
+  observer.observe(preview);
+}

@@ -70,3 +70,7 @@ test("Website zum Scrollen zeigt die lange Aufnahme unter der festen Kopfleiste"
   const html = home(project({ image: "a.jpg", page: { image: "a-seite.webp", top: 9 } }));
   assert.match(html, /<img class="long" src="shots\/a-seite\.webp"[^>]*><span class="fixed" style="--top: 9%; --left: 0%"><img src="shots\/a\.jpg"/);
 });
+
+test("Die 3D-Landschaft liegt als Vorschau über ihrem Standbild", () => {
+  assert.match(home(project({ image: "a.jpg", live: "landscape" })), /<img src="shots\/a\.jpg"[^>]*><span class="mini" data-live="landscape"><\/span>/);
+});

@@ -87,7 +87,7 @@ ol {
 }
 
 /* Name über dem Gipfel. Die Position setzt landscape.js. */
-.stage .title {
+.title {
   position: absolute;
   top: 0;
   left: 0;
@@ -99,14 +99,14 @@ ol {
   pointer-events: none;
 }
 
-.stage .title small {
+.title small {
   display: block;
   color: var(--pk-on-brand-muted);
   font: 400 0.875rem/1.3 var(--pk-body);
 }
 
 /* Weichgezeichnete Fläche: blendet die Landschaft hinter dem Namen ohne harte Kante aus */
-.stage .title::before {
+.title::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -250,6 +250,34 @@ ol {
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+/* 3D-Landschaft im Kleinen, liegt über ihrem Standbild */
+.mini {
+  position: absolute;
+  inset: 0;
+  color: var(--pk-on-brand);
+}
+
+.mini .title {
+  width: max-content;
+  max-width: 100%;
+  padding: 0 0.25rem 0.125rem;
+  font-size: 0.875rem;
+  line-height: 1.1;
+  white-space: normal;
+  text-wrap: balance;
+}
+
+.mini .title small {
+  font-size: 0.75rem;
+}
+
+/* Am Handy ist das Bild zu klein für Namen */
+@media (hover: none) {
+  .mini .title {
+    display: none;
+  }
 }
 
 .shot path {

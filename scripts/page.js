@@ -79,6 +79,7 @@ function preview(project, builtAt) {
     const { image: long, top = 0, left = 0 } = project.page;
     return `<img class="long" src="shots/${esc(long)}" alt="" loading="lazy"><span class="fixed" style="--top: ${top}%; --left: ${left}%">${picture}</span>`;
   }
+  if (project.live === "landscape") return `${picture}<span class="mini" data-live="landscape"></span>`;
   return project.live ? `${picture}<canvas data-live="${esc(project.live)}"></canvas>` : picture;
 }
 
