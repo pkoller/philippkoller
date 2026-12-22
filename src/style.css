@@ -290,11 +290,22 @@ ol {
   font-size: 0.9375rem;
 }
 
-.detail svg {
+.detail svg,
+.detail canvas {
   display: block;
   width: 100%;
-  height: 3rem;
+  height: 4rem;
   margin-block: 0.25rem 0.5rem;
+}
+
+/* charts.js liest hier die Farben für Fläche und Linie */
+.detail canvas {
+  background: var(--pk-ground);
+  color: var(--pk-accent);
+}
+
+.detail .replaced {
+  display: none;
 }
 
 /* Der Wert, nach dem gerade sortiert ist, tritt hervor */
@@ -336,9 +347,11 @@ ol {
     grid-area: commits;
   }
 
-  .detail svg {
+  .detail svg,
+  .detail canvas {
     grid-area: chart;
     align-self: end;
+    height: 3rem;
     margin: 0;
   }
 

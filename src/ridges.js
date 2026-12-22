@@ -1,170 +1,23 @@
 // 3D-Szene im Kopf der Startseite: jedes Projekt ein Gebirgszug entlang derselben Zeitachse,
 // jeder Arbeitsschub ein Gipfel.
-// Zeigt beim Überfahren den Titel links auf der Linie und führt beim Klick zum Projekt.
+// Zeigt beim Überfahren den Titel links auf der Linie und scrollt beim Klick zum Projekt in der Liste.
 // Gezeichnet wird nur, solange sich etwas bewegt.
 
+import { createCharts } from "./charts.js";
+import { FOCAL, MAX_TICKS, cameraMatrix, createPainter, readColor } from "./painter.js";
 import { EDGE, createAxis, createCurve, monthTicks, strongestEffort } from "./timeline.js";
 
-const SAMPLES = 640; // Punkte entlang einer Linie
-const RIBS = 16; // Unterteilungen quer zum Gebirgszug
 const DEPTH = 2.3; // Abstand zwischen hinterstem und vorderstem Projekt
-const PEAK = 0.62; // Höhe des höchsten Gipfels
 const LIFT = 1.22; // so viel höher wird das gewählte Projekt
-const FOV = 0.46;
 const PITCH = 0.42;
 const CENTER = 0.25; // Höhe, auf die die Kamera schaut
 const ZOOM = 0.97; // füllt den Rahmen aus, mit gerade genug Platz zum Anheben
 const RAISE = 0.24; // hebt alles an, darunter stehen die Monate
 const VANISH = 0.5; // Fluchtpunkt: Anteil der Wellenbreite von links
-const MAX_TICKS = 12;
 const REACH = 56; // so weit (px) darf der Zeiger von einer Linie weg sein
 
-const SURFACE_VERTEX = `#version 300 es
-layout(location = 0) in vec4 point; // x, quer, Höhe, Steigung
-uniform mat4 camera;
-uniform float z, scale, halfWidth, shift, halfDepth;
-out vec3 normal;
-out float across, rise, along;
-void main() {
-  along = point.x;
-  float bell = exp(-5.0 * point.y * point.y);
-  rise = point.z * bell;
-  across = point.y;
-  normal = vec3(-point.w * bell * scale / halfWidth, 1.0, rise * scale * 10.0 * point.y / halfDepth);
-  gl_Position = camera * vec4(point.x * halfWidth + shift, rise * scale, z + point.y * halfDepth, 1.0);
-}`;
-
-const SURFACE_FRAGMENT = `#version 300 es
-precision highp float;
-in vec3 normal;
-in float across, rise, along;
-uniform float ticks[${MAX_TICKS}];
-uniform vec3 ground, light;
-uniform float glow, dim;
-out vec4 color;
-const vec3 SUN = normalize(vec3(-0.55, 0.62, 0.56));
-void main() {
-  float slope = dot(normalize(normal), SUN) - SUN.y; // 0 auf ebener Fläche
-  float height = smoothstep(0.0, 0.9, rise);
-  vec3 shade = ground * (1.0 + slope * 1.1);
-  shade = mix(shade, light, max(slope, 0.0) * 0.55 + height * 0.16);
-  shade = mix(shade, ground, dim * 0.45);
-  shade = mix(shade, light, glow * (0.1 + 0.5 * height + 0.35 * max(slope, 0.0)) * smoothstep(0.0, 0.06, rise));
-  // Feine Rippen auf den Hängen, in der Ebene unsichtbar
-  float rib = abs(fract(across * 4.0) - 0.5) * 2.0;
-  float line = smoothstep(1.0 - 2.4 * fwidth(across * 4.0) * 2.0, 1.0, rib);
-  shade = mix(shade, light, line * smoothstep(0.03, 0.3, rise) * (0.28 - 0.16 * dim + 0.25 * glow));
-  // Monatsanfänge, laufen quer über Berg und Tal
-  float width = fwidth(along);
-  float month = 0.0;
-  for (int i = 0; i < ${MAX_TICKS}; i++) month = max(month, 1.0 - smoothstep(0.4 * width, 1.3 * width, abs(along - ticks[i])));
-  shade = mix(shade, light, month * 0.2);
-  color = vec4(shade, 1.0);
-}`;
-
-const LINE_VERTEX = `#version 300 es
-layout(location = 0) in vec3 before;
-layout(location = 1) in vec3 point; // x, Höhe, Seite
-layout(location = 2) in vec3 after;
-uniform mat4 camera;
-uniform vec2 resolution;
-uniform float z, scale, halfWidth, shift, radius;
-out float offset;
-vec4 place(vec3 p) { return camera * vec4(p.x * halfWidth + shift, p.y * scale, z, 1.0); }
-void main() {
-  vec4 a = place(before), b = place(after);
-  gl_Position = place(point);
-  vec2 along = normalize((b.xy / b.w - a.xy / a.w) * resolution);
-  offset = point.z * radius;
-  gl_Position.xy += vec2(-along.y, along.x) * offset * 2.0 / resolution * gl_Position.w;
-  gl_Position.z -= 0.004 * gl_Position.w; // knapp vor der eigenen Fläche
-}`;
-
-const LINE_FRAGMENT = `#version 300 es
-precision highp float;
-in float offset;
-uniform vec3 light;
-uniform float radius, alpha, soft;
-out vec4 color;
-void main() {
-  float edge = abs(offset);
-  float a = mix(clamp(radius - edge, 0.0, 1.0), pow(max(1.0 - edge / radius, 0.0), 2.0), soft);
-  color = vec4(light, a * alpha);
-}`;
-
-function program(gl, vertex, fragment) {
-  const result = gl.createProgram();
-  for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
-    const shader = gl.createShader(type);
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(result, shader);
-  }
-  gl.linkProgram(result);
-  if (!gl.getProgramParameter(result, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(result) || "Shader");
-  const uniforms = {};
-  for (let i = 0; i < gl.getProgramParameter(result, gl.ACTIVE_UNIFORMS); i++) {
-    const { name } = gl.getActiveUniform(result, i);
-    uniforms[name] = gl.getUniformLocation(result, name);
-  }
-  return { result, uniforms };
-}
-
-const FOCAL = 1 / Math.tan(FOV / 2);
-
-/** Kamera als Spaltenmatrix. Der Punkt, um den sie kreist, liegt im Bild bei vanishX (-1 bis 1). */
-function cameraMatrix(aspect, vanishX, yaw, pitch) {
-  const f = FOCAL;
-  const [sy, cy, sp, cp] = [Math.sin(yaw), Math.cos(yaw), Math.sin(pitch), Math.cos(pitch)];
-  const [near, far] = [0.5, 20];
-  const a = (far + near) / (near - far);
-  const b = (2 * far * near) / (near - far);
-  // Zeilen der Ansicht: rechts, oben, nach hinten
-  const right = [cy, 0, -sy, 0];
-  const up = [-sy * sp, cp, -cy * sp, -CENTER * cp];
-  const back = [sy * cp, sp, cy * cp, -CENTER * sp - f];
-  const matrix = new Float32Array(16);
-  for (let column = 0; column < 4; column++) {
-    matrix[column * 4] = ((ZOOM * f) / aspect) * right[column] - vanishX * back[column];
-    matrix[column * 4 + 1] = ZOOM * f * up[column] - RAISE * back[column];
-    matrix[column * 4 + 2] = a * back[column] + (column === 3 ? b : 0);
-    matrix[column * 4 + 3] = -back[column];
-  }
-  return matrix;
-}
-
-function readColor(element, name) {
-  const hex = getComputedStyle(element).getPropertyValue(name).trim();
-  return [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16) / 255);
-}
-
-function createScene(stage, list) {
-  const link = stage.querySelector("a");
-  const tip = stage.querySelector(".tip");
-  const canvas = document.createElement("canvas");
-  const gl = canvas.getContext("webgl2", { antialias: true, alpha: false });
-  if (!gl) throw new Error("WebGL 2 fehlt");
-
-  const surface = program(gl, SURFACE_VERTEX, SURFACE_FRAGMENT);
-  const line = program(gl, LINE_VERTEX, LINE_FRAGMENT);
-  const ground = readColor(stage, "--pk-brand");
-  const light = readColor(stage, "--pk-on-brand");
-
-  // Ein Dreiecksnetz-Index für alle Gebirgszüge
-  const columns = SAMPLES + 3; // dazu je ein Punkt weit links und rechts: dort läuft die Linie flach aus
-  const triangles = [];
-  for (let i = 0; i < columns - 1; i++) {
-    for (let j = 0; j < RIBS; j++) {
-      const corner = i * (RIBS + 1) + j;
-      triangles.push(corner, corner + 1, corner + RIBS + 1, corner + 1, corner + RIBS + 2, corner + RIBS + 1);
-    }
-  }
-  const indexBuffer = gl.createBuffer();
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(triangles), gl.STATIC_DRAW);
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, null);
-
-  const items = [...list.children];
+/** Liest die Verläufe aus der Seite. Alle Bilder teilen sich Zeitachse und Maßstab. */
+function readTimeline(stage, items) {
   const { from, to } = stage.dataset;
   const axis = createAxis(from, to);
   const histories = items.map((item) =>
@@ -175,62 +28,39 @@ function createScene(stage, list) {
       .map(([day, effort, score]) => ({ day, effort: Number(effort), score: Number(score) })),
   );
   const strongest = Math.max(...histories.map((history) => strongestEffort(history, axis)));
-
   const months = monthTicks(from, to, axis)
     .slice(-MAX_TICKS)
-    .map(({ date, position }) => {
-      const label = document.createElement("span");
-      label.className = "month";
-      const january = date.getUTCMonth() === 0;
-      label.textContent = date.toLocaleDateString("de-AT", { timeZone: "UTC", ...(january ? { year: "numeric" } : { month: "short" }) });
-      stage.append(label);
-      return { label, x: position * 2 - 1 };
-    });
+    .map(({ date, position }) => ({ date, x: position * 2 - 1 }));
   const ticks = new Float32Array(MAX_TICKS).fill(-99);
   months.forEach(({ x }, index) => (ticks[index] = x));
+  return { curves: histories.map((history) => createCurve(history, axis, strongest)), months, ticks };
+}
+
+function createScene(stage, list, timeline) {
+  const link = stage.querySelector("a");
+  const tip = stage.querySelector(".tip");
+  const canvas = document.createElement("canvas");
+  const painter = createPainter(canvas);
+  const ground = readColor(stage, "backgroundColor");
+  const light = readColor(stage, "color");
+
+  const items = [...list.children];
+  const { ticks } = timeline;
+  const months = timeline.months.map(({ date, x }) => {
+    const label = document.createElement("span");
+    label.className = "month";
+    const january = date.getUTCMonth() === 0;
+    label.textContent = date.toLocaleDateString("de-AT", { timeZone: "UTC", ...(january ? { year: "numeric" } : { month: "short" }) });
+    stage.append(label);
+    return { label, x };
+  });
 
   const rows = items.map((item, index) => {
-    const curve = createCurve(histories[index], axis, strongest);
-    const xs = [-9];
-    for (let i = 0; i <= SAMPLES; i++) xs.push((i / SAMPLES) * 2 - 1);
-    xs.push(9);
-    const heights = xs.map((x) => curve((x + 1) / 2) * PEAK);
-
-    const mesh = [];
-    const strip = [];
-    xs.forEach((x, i) => {
-      const [left, right] = [Math.max(i - 1, 0), Math.min(i + 1, xs.length - 1)];
-      const slope = (heights[right] - heights[left]) / (xs[right] - xs[left]);
-      for (let j = 0; j <= RIBS; j++) mesh.push(x, (j / RIBS) * 2 - 1, heights[i], slope);
-      strip.push(x, heights[i], 1, x, heights[i], -1);
-    });
-    // Nachbarpunkte an den Enden, damit jeder Punkt eine Richtung hat
-    const padded = [-10, 0, 1, -10, 0, -1, ...strip, 10, 0, 1, 10, 0, -1];
-
-    const meshArray = gl.createVertexArray();
-    gl.bindVertexArray(meshArray);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mesh), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
-
-    const lineArray = gl.createVertexArray();
-    gl.bindVertexArray(lineArray);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(padded), gl.STATIC_DRAW);
-    for (let attribute = 0; attribute < 3; attribute++) {
-      gl.enableVertexAttribArray(attribute);
-      gl.vertexAttribPointer(attribute, 3, gl.FLOAT, false, 12, attribute * 24);
-    }
-    gl.bindVertexArray(null);
-
-    const anchor = item.querySelector("h2 a");
     const title = document.createElement("span");
     title.className = "title";
-    title.textContent = anchor.textContent;
+    title.textContent = item.querySelector("h2").textContent;
     stage.append(title);
-    return { item, xs, heights, meshArray, lineArray, title, href: anchor.href, slot: index, glow: 0, lineY: 0 };
+    return { ...painter.createRidge(timeline.curves[index]), item, title, slot: index, glow: 0, lineY: 0 };
   });
 
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -301,7 +131,7 @@ function createScene(stage, list) {
   function select(row) {
     if (row === active) return;
     active = row;
-    if (row) link.href = row.href;
+    if (row) link.href = `#${row.item.id}`;
     else link.removeAttribute("href");
     tip.classList.toggle("shown", Boolean(row));
   }
@@ -337,57 +167,22 @@ function createScene(stage, list) {
   }
 
   function draw() {
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.clearColor(...ground, 1);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.enable(gl.DEPTH_TEST);
-    gl.depthFunc(gl.LEQUAL);
-
-    gl.disable(gl.BLEND);
-    gl.depthMask(true);
-    gl.useProgram(surface.result);
-    let u = surface.uniforms;
-    gl.uniformMatrix4fv(u.camera, false, camera);
-    gl.uniform1f(u.halfWidth, halfWidth);
-    gl.uniform1f(u.shift, shift);
-    gl.uniform1f(u.halfDepth, spacing / 2);
-    gl.uniform1fv(u["ticks[0]"], ticks);
-    gl.uniform3fv(u.ground, ground);
-    gl.uniform3fv(u.light, light);
-    for (const row of rows) {
-      gl.uniform1f(u.z, rowZ(row));
-      gl.uniform1f(u.scale, rowScale(row));
-      gl.uniform1f(u.glow, row.glow);
-      gl.uniform1f(u.dim, view.focus * (1 - row.glow));
-      gl.bindVertexArray(row.meshArray);
-      gl.drawElements(gl.TRIANGLES, triangles.length, gl.UNSIGNED_SHORT, 0);
-    }
-
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    gl.depthMask(false);
-    gl.useProgram(line.result);
-    u = line.uniforms;
-    gl.uniformMatrix4fv(u.camera, false, camera);
-    gl.uniform2f(u.resolution, canvas.width, canvas.height);
-    gl.uniform1f(u.halfWidth, halfWidth);
-    gl.uniform1f(u.shift, shift);
-    gl.uniform3fv(u.light, light);
-    const stroke = (row, radius, alpha, soft) => {
-      gl.uniform1f(u.radius, radius * size.ratio);
-      gl.uniform1f(u.alpha, alpha);
-      gl.uniform1f(u.soft, soft);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, columns * 2);
-    };
-    for (const row of [...rows].sort((a, b) => a.slot - b.slot)) {
-      gl.uniform1f(u.z, rowZ(row));
-      gl.uniform1f(u.scale, rowScale(row));
-      gl.bindVertexArray(row.lineArray);
-      if (row.glow > 0.01) stroke(row, 11, 0.4 * row.glow, 1);
-      const rest = 0.8 - 0.42 * view.focus;
-      stroke(row, 1.25 + 0.9 * row.glow, rest + (1 - rest) * row.glow, 0);
-    }
-    gl.bindVertexArray(null);
+    const rest = 0.8 - 0.42 * view.focus;
+    const backToFront = [...rows]
+      .sort((a, b) => a.slot - b.slot)
+      .map((row) => ({
+        meshArray: row.meshArray,
+        lineArray: row.lineArray,
+        z: rowZ(row),
+        scale: rowScale(row),
+        glow: row.glow,
+        dim: view.focus * (1 - row.glow),
+        strokes: [
+          ...(row.glow > 0.01 ? [{ radius: 11, alpha: 0.4 * row.glow, soft: 1 }] : []),
+          { radius: 1.25 + 0.9 * row.glow, alpha: rest + (1 - rest) * row.glow, soft: 0 },
+        ],
+      }));
+    painter.draw({ camera, ratio: size.ratio, halfWidth, shift, halfDepth: spacing / 2, ticks, ground, light }, backToFront);
   }
 
   function tick(now) {
@@ -407,7 +202,15 @@ function createScene(stage, list) {
     approach(view, "yaw", tilt ? (pointer.x / size.width - 0.5) * -0.2 : 0, 4);
     approach(view, "pitch", tilt ? (pointer.y / size.height - 0.5) * 0.07 : 0, 4);
     approach(view, "intro", 1, 3.2);
-    camera = cameraMatrix(size.width / size.height, vanishX, view.yaw, PITCH + view.pitch);
+    camera = cameraMatrix({
+      aspect: size.width / size.height,
+      vanishX,
+      yaw: view.yaw,
+      pitch: PITCH + view.pitch,
+      center: CENTER,
+      zoom: ZOOM,
+      raise: RAISE,
+    });
 
     select(pick());
     approach(view, "focus", active ? 1 : 0, 9);
@@ -437,17 +240,15 @@ function createScene(stage, list) {
     request();
   }
 
-  // Ohne Maus gibt es kein Überfahren: Der erste Tipp zeigt den Titel, der zweite öffnet das Projekt.
-  let opens = true;
   link.addEventListener("pointermove", track);
   link.addEventListener("pointerdown", (event) => {
-    const before = active;
     track(event);
-    select(pick());
-    opens = event.pointerType === "mouse" || active === before;
+    select(pick()); // am Handy gibt es vor dem Tipp kein Überfahren
   });
   link.addEventListener("click", (event) => {
-    if (!opens) event.preventDefault();
+    if (!active || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    active.item.scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" });
   });
   link.addEventListener("dragstart", (event) => event.preventDefault());
   const leave = () => {
@@ -501,8 +302,11 @@ function showStill(stage) {
 }
 
 const stage = document.querySelector(".stage");
+const list = document.querySelector(".projects");
+const timeline = readTimeline(stage, [...list.children]);
 try {
-  createScene(stage, document.querySelector(".projects"));
+  createScene(stage, list, timeline);
+  createCharts([...list.children], timeline);
 } catch (error) {
   console.warn("3D-Szene nicht verfügbar:", error.message);
   showStill(stage);
