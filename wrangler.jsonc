@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "philippkoller",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  },
+  // Beide Domains müssen im selben Cloudflare-Konto aktiv sein, bevor der Deploy klappt.
+  "routes": [
+    { "pattern": "philippkoller.at", "custom_domain": true },
+    { "pattern": "www.philippkoller.at", "custom_domain": true },
+    { "pattern": "philippkoller.com", "custom_domain": true },
+    { "pattern": "www.philippkoller.com", "custom_domain": true }
+  ]
+}

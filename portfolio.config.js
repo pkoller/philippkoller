@@ -1,0 +1,113 @@
+// Hier legst du fest, welche GitHub-Projekte auf dem Portfolio erscheinen.
+//
+// Pro Projekt:
+//   show         true = erscheint auf der Seite, false = ausgeblendet
+//   repo         Name des Repositorys auf GitHub (muss öffentlich sein)
+//   title        Titel auf der Seite
+//   description  Ein bis zwei Sätze
+//   url          Adresse der laufenden Seite. Weglassen, wenn es keine gibt:
+//                dann verlinkt der Eintrag nur auf den Code.
+//   embed        false = „Seite öffnen“ führt direkt zur url. Sonst lädt das
+//                Projekt unter der Kopfleiste des Portfolios.
+//   image        Vorschaubild aus src/shots (optional, 960 × 600)
+//   ignore       Pfade, die nicht zur Komplexität zählen (optional), z. B.
+//                generierte Dateien. Fremdcode in vendor/, lib/ und
+//                node_modules/ wird immer ausgelassen.
+
+export default {
+  name: "Philipp Koller",
+  githubUser: "pkoller",
+
+  // Beide Domains zeigen dieselbe Seite. Suchmaschinen bekommen diese als Hauptadresse:
+  canonicalUrl: "https://philippkoller.at/",
+
+  projects: [
+    {
+      show: true,
+      repo: "sudoku_helper",
+      title: "Willis Sudoku Helfer",
+      description:
+        "Sudoku fotografieren, Ziffern erkennen lassen und den nächsten logischen Schritt erklärt bekommen. Läuft offline und direkt am Handy.",
+      url: "https://pkoller.github.io/sudoku_helper/",
+      image: "sudoku-helper.jpg",
+    },
+    {
+      show: true,
+      repo: "Viewer_of_things",
+      title: "Viewer of Things",
+      description:
+        "Öffnet STL- und 3MF-Dateien für den 3D-Druck am Handy oder Computer. Teile lassen sich ausblenden, um in Baugruppen hineinzuschauen.",
+      url: "https://pkoller.github.io/Viewer_of_things/",
+      image: "viewer-of-things.jpg",
+    },
+    {
+      show: true,
+      repo: "photo-Album-Editor",
+      title: "Photo Album Editor",
+      description:
+        "Fotobuch im Style vom alten Google-Photos im Browser gestalten und als PDF für die Druckerei speichern. Die Fotos bleiben auf dem eigenen Computer.",
+      url: "https://pkoller.github.io/photo-Album-Editor/",
+      embed: false, // der Ordner-Dialog für die Fotos ist in eingebetteten Seiten gesperrt
+      image: "photo-album-editor.jpg",
+      ignore: ["index.html"], // wird von build.py aus src/ und lib/ erzeugt
+    },
+    {
+      show: true,
+      repo: "gen_wallArt",
+      title: "Wall Art Generator",
+      description:
+        "Wandbilder für den 3D-Druck gestalten: Muster, Formen und Farben wählen, in 3D ansehen und als fertiges Druckpaket herunterladen.",
+      url: "https://gen-wallart.pages.dev/",
+      image: "wall-art-generator.jpg",
+    },
+    {
+      show: true,
+      repo: "Joy_division_generator",
+      title: "Joy Division Generator",
+      description:
+        "Macht aus einer eigenen Form ein Linienbild im Stil des Joy-Division-Covers. Richtung, Neigung und Zahl der Linien lassen sich einstellen.",
+      url: "https://pkoller.github.io/Joy_division_generator/",
+      image: "joy-division-generator.jpg",
+    },
+    {
+      show: true,
+      repo: "physioAntoniaScheiber",
+      title: "Physiotherapie Antonia Scheiber",
+      description: "Website einer Physiotherapie-Praxis in Innsbruck mit Hausbesuchen.",
+      url: "https://physioantoniascheiber.at/",
+      image: "physio.jpg",
+    },
+    {
+      show: true,
+      repo: "psicoterapia_lidia",
+      title: "Psicoterapia Lidia Simonetta Biacchi",
+      description: "Zweisprachige Website (Italienisch und Englisch) einer Psychotherapeutin in Monza.",
+      url: "https://lidiasimonettapsicoterapeuta.it/",
+      image: "psicoterapia.jpg",
+    },
+    {
+      show: true,
+      repo: "philippkoller", // diese Seite, deshalb ohne url: „Seite öffnen“ würde sie in sich selbst laden
+      title: "Portfolio",
+      description:
+        "Diese Seite. Sie zeigt ausgewählte GitHub-Projekte und misst bei jedem Build, wie komplex ihr Code ist.",
+      image: "portfolio.jpg",
+      ignore: ["src/pk-ui.css"], // Kopie aus dem Repo pk-ui
+    },
+
+    // Öffentlich, aber ohne GitHub-Pages-Deployment. Zum Anzeigen show auf true setzen.
+    {
+      show: false,
+      repo: "Rotax1992",
+      title: "Rotaxis",
+      description:
+        "3D-Rätsel nach einem Turbo-Pascal-Original von 1992: die sichtbaren Kanten eines gedrehten Körpers nachzeichnen.",
+    },
+    {
+      show: false,
+      repo: "myGatricphone",
+      title: "Doodle Relay",
+      description: "Stille Post zum Zeichnen und Raten, für mehrere Leute im Browser.",
+    },
+  ],
+};

@@ -1,0 +1,406 @@
+/* pk-ui: gemeinsame Farben, Schriften und Bedienelemente.
+   Quelle: https://github.com/pkoller/pk-ui
+   Kopien in anderen Projekten nicht ändern, sondern hier ändern und neu kopieren. */
+
+:root {
+  /* Folgt dem Gerät. Projekte mit nur einem Modus setzen color-scheme: light oder dark. */
+  color-scheme: light dark;
+
+  /* Flächen und Text */
+  --pk-ground: light-dark(#f8fbf9, #0b1713);
+  --pk-surface: light-dark(#ffffff, #12231c);
+  --pk-sunken: light-dark(#e6eeea, #14261f);
+  --pk-ink: light-dark(#10261e, #e6f1eb);
+  --pk-muted: light-dark(#4c6259, #a0b7ac);
+
+  /* line trennt Inhalte, control umrandet Bedienelemente */
+  --pk-line: light-dark(#cddad3, #274238);
+  --pk-control: light-dark(#6f867b, #5f8071);
+
+  --pk-accent: light-dark(#0d6a4e, #79d3ae);
+  --pk-on-accent: light-dark(#ffffff, #06231a);
+  --pk-danger: light-dark(#b3261e, #ffb4a9);
+  --pk-on-danger: light-dark(#ffffff, #4a0905);
+
+  /* Dunkelgrüne Fläche für Seitenköpfe, in beiden Modi gleich */
+  --pk-brand: #0d4a38;
+  --pk-on-brand: #f1faf4;
+  --pk-on-brand-muted: #b9d8c8;
+
+  /* Schriften, die auf den Geräten schon da sind: nichts wird von Dritten geladen */
+  --pk-display: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --pk-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --pk-radius: 0.375rem;
+  --pk-target: 2.75rem; /* 44 px: kleinste Größe zum Antippen */
+  --pk-header: 3rem; /* Höhe der Kopfleiste */
+  --pk-quick: 150ms ease-out;
+}
+
+/* Seite: class="pk-page" auf <body> */
+
+.pk-page {
+  margin: 0;
+  background: var(--pk-ground);
+  color: var(--pk-ink);
+  font: 1.0625rem/1.55 var(--pk-body);
+}
+
+:where(.pk-page a:not([class])) {
+  color: var(--pk-accent);
+  text-underline-offset: 0.18em;
+}
+
+:where(.pk-page a:not([class]):hover) {
+  text-decoration-thickness: 2px;
+}
+
+:where(.pk-page :focus-visible),
+[class^="pk-"]:focus-visible {
+  outline: 3px solid var(--pk-accent);
+  outline-offset: 3px;
+}
+
+.pk-title {
+  margin: 0;
+  font-family: var(--pk-display);
+  font-weight: 700;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+/* Buttons */
+
+.pk-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  min-height: var(--pk-target);
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--pk-control);
+  border-radius: var(--pk-radius);
+  background: var(--pk-surface);
+  color: var(--pk-ink);
+  font: 600 1rem/1.2 var(--pk-body);
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--pk-quick), border-color var(--pk-quick);
+}
+
+.pk-button:hover {
+  border-color: var(--pk-accent);
+  background: color-mix(in srgb, var(--pk-accent) 10%, var(--pk-surface));
+}
+
+.pk-button:active {
+  background: color-mix(in srgb, var(--pk-accent) 20%, var(--pk-surface));
+}
+
+/* Hauptaktion, und Umschalter im eingeschalteten Zustand */
+.pk-button.primary,
+.pk-button[aria-pressed="true"] {
+  border-color: var(--pk-accent);
+  background: var(--pk-accent);
+  color: var(--pk-on-accent);
+}
+
+.pk-button.primary:hover,
+.pk-button[aria-pressed="true"]:hover {
+  background: color-mix(in srgb, var(--pk-accent) 88%, var(--pk-ink));
+}
+
+/* Löscht oder verwirft etwas */
+.pk-button.danger {
+  border-color: var(--pk-danger);
+  color: var(--pk-danger);
+}
+
+.pk-button.danger:hover {
+  background: var(--pk-danger);
+  color: var(--pk-on-danger);
+}
+
+/* Nur Symbol: braucht immer ein aria-label */
+.pk-button.icon {
+  width: var(--pk-target);
+  padding: 0;
+}
+
+.pk-button svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+}
+
+.pk-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Datei wählen: <label class="pk-button">Öffnen<input type="file"></label> */
+.pk-button input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pk-button input[type="file"]::file-selector-button {
+  cursor: pointer;
+}
+
+.pk-button:has(input:focus-visible) {
+  outline: 3px solid var(--pk-accent);
+  outline-offset: 3px;
+}
+
+/* Mehrere Bedienelemente nebeneinander */
+.pk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pk-bar[hidden] {
+  display: none;
+}
+
+/* Kopfleiste: <header class="pk-header">, bleibt beim Scrollen oben stehen.
+   Darin, alles außer .name optional:
+   .pk-button links, .name mit <h1> und <p>, <svg class="lines"> als Schmuck, Link oder .pk-button rechts.
+   Was die Klasse wide trägt, fällt auf schmalen Bildschirmen weg. */
+
+:root:has(.pk-header) {
+  scroll-padding-top: var(--pk-header);
+}
+
+.pk-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-sizing: border-box;
+  min-width: 0;
+  height: var(--pk-header);
+  padding-inline: max(1.25rem, (100% - 72rem) / 2);
+  background: var(--pk-brand);
+  color: var(--pk-on-brand);
+}
+
+.pk-header > * {
+  flex: none;
+}
+
+/* Flacher als sonst, damit sie in die Leiste passen; antippen lässt sich trotzdem die volle Höhe */
+.pk-header > .pk-button {
+  min-height: 2.25rem;
+  padding-block: 0;
+  font-size: 0.9375rem;
+}
+
+.pk-header > .pk-button.icon {
+  width: 2.25rem;
+}
+
+.pk-header > .pk-button::after {
+  content: "";
+  position: absolute;
+  inset: calc((2.25rem - var(--pk-target)) / 2 - 1px);
+}
+
+.pk-header > .name {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-width: 0;
+  margin-right: auto;
+}
+
+.pk-header .name > * {
+  min-width: 0;
+  overflow: hidden;
+  margin: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pk-header h1 {
+  font: 700 1.25rem/1.3 var(--pk-display);
+}
+
+/* Wird es eng, kürzt sich zuerst der Zusatz, dann der Titel */
+.pk-header p {
+  flex-shrink: 99;
+  color: var(--pk-on-brand-muted);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+
+.pk-header > a:not([class]) {
+  padding-block: 0.625rem;
+  color: inherit;
+}
+
+.pk-header :focus-visible {
+  outline-color: var(--pk-on-brand);
+}
+
+.pk-header > .lines {
+  flex: 1 1 0;
+  min-width: 0;
+  height: calc(100% - 0.5rem);
+}
+
+.pk-header .lines path {
+  fill: var(--pk-brand);
+  stroke: var(--pk-on-brand);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+@media (max-width: 39.99rem) {
+  .pk-header .wide {
+    display: none;
+  }
+}
+
+/* Eingaben: <label class="pk-field">Name<input></label> */
+
+.pk-field {
+  display: grid;
+  gap: 0.375rem;
+  font: 600 1rem/1.3 var(--pk-body);
+}
+
+.pk-field > :is(input, select, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--pk-target);
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--pk-control);
+  border-radius: var(--pk-radius);
+  background: var(--pk-surface);
+  color: var(--pk-ink);
+  font: 400 1rem/1.4 var(--pk-body);
+  accent-color: var(--pk-accent);
+}
+
+.pk-field > :is(input, select, textarea):hover {
+  border-color: var(--pk-accent);
+}
+
+.pk-field > input[type="range"] {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.pk-field > input[type="color"] {
+  width: 4.5rem;
+  padding: 0.25rem;
+}
+
+.pk-field > [aria-invalid="true"] {
+  border-color: var(--pk-danger);
+}
+
+.pk-field > small {
+  color: var(--pk-muted);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.pk-field > .error {
+  color: var(--pk-danger);
+}
+
+/* Ankreuzen und Auswählen: <label class="pk-check"><input type="checkbox">Raster</label> */
+.pk-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: var(--pk-target);
+  font: 400 1rem/1.3 var(--pk-body);
+  cursor: pointer;
+}
+
+.pk-check input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--pk-accent);
+}
+
+/* Aufklappen: <details class="pk-details"> */
+
+.pk-details {
+  border-block: 1px solid var(--pk-line);
+}
+
+.pk-details summary {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: var(--pk-target);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.pk-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.pk-details summary::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  transition: transform var(--pk-quick);
+}
+
+.pk-details[open] summary::before {
+  transform: rotate(45deg);
+}
+
+/* Fenster: <dialog class="pk-dialog">, öffnen mit showModal() */
+
+.pk-dialog {
+  box-sizing: border-box;
+  width: min(100% - 2.5rem, 32rem);
+  padding: 1.5rem;
+  border: 1px solid var(--pk-line);
+  border-radius: var(--pk-radius);
+  background: var(--pk-surface);
+  color: var(--pk-ink);
+}
+
+.pk-dialog::backdrop {
+  background: rgb(4 20 14 / 55%);
+}
+
+.pk-dialog .pk-bar {
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class^="pk-"],
+  [class^="pk-"]::before,
+  .pk-details summary::before {
+    transition: none;
+  }
+}
