@@ -139,11 +139,12 @@ ol {
 /* Sortierung */
 
 .sort {
-  padding-block: 2rem 1.25rem;
+  padding-block: 1.25rem 0.875rem;
 }
 
 .sort span {
-  margin-right: 0.5rem;
+  margin-right: 0.25rem;
+  font-size: 0.875rem;
   color: var(--pk-muted);
 }
 
@@ -151,8 +152,8 @@ ol {
 .sort button::after {
   content: "";
   display: inline-block;
-  width: 0.5rem;
-  height: 0.5rem;
+  width: 0.4375rem;
+  height: 0.4375rem;
   border: solid currentColor;
   border-width: 0 2px 2px 0;
   transform: translateY(-0.15rem) rotate(45deg);

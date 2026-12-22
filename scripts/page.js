@@ -128,8 +128,8 @@ ${head({
   <main class="wrap">
     <div class="pk-bar sort" role="group" aria-label="Projekte sortieren" hidden>
       <span aria-hidden="true">Sortieren nach</span>
-      <button type="button" class="pk-button" data-sort="complexity" aria-pressed="true">Komplexität</button>
-      <button type="button" class="pk-button" data-sort="commits" aria-pressed="false">Commits</button>
+      <button type="button" class="pk-button small" data-sort="complexity" aria-pressed="true">Komplexität</button>
+      <button type="button" class="pk-button small" data-sort="commits" aria-pressed="false">Commits</button>
     </div>
     <p class="sr-only" role="status" id="sort-status"></p>
     <ol class="projects" data-sorted="complexity">${sorted.map((project) => projectItem(project, config, peak)).join("")}
