@@ -99,12 +99,21 @@ ol {
   top: 0;
   left: 0;
   padding: 0 1.5rem 0.25rem 0;
-  /* verdeckt die Linien dahinter und läuft nach rechts aus */
-  background: linear-gradient(to right, var(--pk-brand) calc(100% - 1.5rem), transparent);
   font: 700 clamp(1rem, 0.85rem + 0.6vw, 1.25rem) / 1.2 var(--pk-display);
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
+}
+
+/* Weichgezeichnete Fläche: blendet die Linien hinter dem Titel ohne harte Kante aus */
+.stage .title::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -0.125rem 0.75rem 0.375rem -0.75rem;
+  border-radius: 0.75rem;
+  background: var(--pk-brand);
+  filter: blur(0.4375rem);
 }
 
 /* Projektseite: Kopfleiste oben, das Projekt füllt den Rest */
@@ -283,6 +292,50 @@ ol {
 [data-sorted="commits"] [data-stat="commits"] dt {
   color: var(--pk-accent);
   font-weight: 700;
+}
+
+/* Handy: Komplexität, Linienbild und Commits in einer Zeile */
+@media (max-width: 39.99rem) {
+  .project {
+    gap: 0.875rem;
+    padding-block: 1.5rem;
+  }
+
+  .stats {
+    grid-template:
+      "label chart commits" auto
+      "value chart commits" auto
+      "detail detail detail" auto / auto minmax(0, 1fr) auto;
+    gap: 0 1rem;
+  }
+
+  .stat[data-stat="complexity"],
+  .stat .detail {
+    display: contents;
+  }
+
+  .stat[data-stat="complexity"] dt {
+    grid-area: label;
+  }
+
+  .stat[data-stat="complexity"] dd {
+    grid-area: value;
+  }
+
+  .stat[data-stat="commits"] {
+    grid-area: commits;
+  }
+
+  .detail svg {
+    grid-area: chart;
+    align-self: end;
+    margin: 0;
+  }
+
+  .detail span {
+    grid-area: detail;
+    margin-top: 0.25rem;
+  }
 }
 
 @media (min-width: 40rem) {

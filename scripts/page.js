@@ -80,7 +80,7 @@ function projectItem(project, config, peak) {
             <dd><strong>${stats.score}</strong> von 100</dd>
             <dd class="detail">
               <svg viewBox="0 0 240 48" preserveAspectRatio="none" aria-hidden="true"><path d="${ridge}"/></svg>
-              ${number.format(stats.decisions)} Verzweigungen in ${stats.files} ${stats.files === 1 ? "Datei" : "Dateien"}
+              <span>${number.format(stats.decisions)} Verzweigungen in ${stats.files} ${stats.files === 1 ? "Datei" : "Dateien"}</span>
             </dd>
           </div>
           <div class="stat" data-stat="commits">
