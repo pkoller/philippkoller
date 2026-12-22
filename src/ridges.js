@@ -1,5 +1,5 @@
 // 3D-Szene im Kopf der Startseite: jedes Projekt ein Gebirgszug, jede Datei ein Gipfel.
-// Zeigt beim Überfahren den Titel und führt beim Klick zum Projekt.
+// Zeigt beim Überfahren den Titel links auf der Linie und führt beim Klick zum Projekt.
 // Gezeichnet wird nur, solange sich etwas bewegt.
 
 import { heightAt, toPeaks } from "./profile.js";
@@ -8,15 +8,19 @@ const SAMPLES = 640; // Punkte entlang einer Linie
 const RIBS = 16; // Unterteilungen quer zum Gebirgszug
 const DEPTH = 2.3; // Abstand zwischen hinterstem und vorderstem Projekt
 const PEAK = 0.62; // Höhe des höchsten Gipfels
-const LIFT = 1.3; // so viel höher wird das gewählte Projekt
+const LIFT = 1.22; // so viel höher wird das gewählte Projekt
 const FOV = 0.46;
 const PITCH = 0.42;
+const CENTER = 0.25; // Höhe, auf die die Kamera schaut
+const ZOOM = 1.12; // füllt den Rahmen aus, mit gerade genug Platz zum Anheben
+const RAISE = 0.075;
+const VANISH = 0.35; // Fluchtpunkt: Anteil der Wellenbreite von links
 const REACH = 56; // so weit (px) darf der Zeiger von einer Linie weg sein
 
 const SURFACE_VERTEX = `#version 300 es
 layout(location = 0) in vec4 point; // x, quer, Höhe, Steigung
 uniform mat4 camera;
-uniform float z, scale, halfWidth, halfDepth;
+uniform float z, scale, halfWidth, shift, halfDepth;
 out vec3 normal;
 out float across, rise;
 void main() {
@@ -24,7 +28,7 @@ void main() {
   rise = point.z * bell;
   across = point.y;
   normal = vec3(-point.w * bell * scale / halfWidth, 1.0, rise * scale * 10.0 * point.y / halfDepth);
-  gl_Position = camera * vec4(point.x * halfWidth, rise * scale, z + point.y * halfDepth, 1.0);
+  gl_Position = camera * vec4(point.x * halfWidth + shift, rise * scale, z + point.y * halfDepth, 1.0);
 }`;
 
 const SURFACE_FRAGMENT = `#version 300 es
@@ -55,9 +59,9 @@ layout(location = 1) in vec3 point; // x, Höhe, Seite
 layout(location = 2) in vec3 after;
 uniform mat4 camera;
 uniform vec2 resolution;
-uniform float z, scale, halfWidth, radius;
+uniform float z, scale, halfWidth, shift, radius;
 out float offset;
-vec4 place(vec3 p) { return camera * vec4(p.x * halfWidth, p.y * scale, z, 1.0); }
+vec4 place(vec3 p) { return camera * vec4(p.x * halfWidth + shift, p.y * scale, z, 1.0); }
 void main() {
   vec4 a = place(before), b = place(after);
   gl_Position = place(point);
@@ -97,22 +101,23 @@ function program(gl, vertex, fragment) {
   return { result, uniforms };
 }
 
-/** Kamera als Spaltenmatrix: kreist um einen Punkt knapp über der Mitte der Landschaft. */
-function cameraMatrix(aspect, yaw, pitch) {
-  const f = 1 / Math.tan(FOV / 2);
+const FOCAL = 1 / Math.tan(FOV / 2);
+
+/** Kamera als Spaltenmatrix. Der Punkt, um den sie kreist, liegt im Bild bei vanishX (-1 bis 1). */
+function cameraMatrix(aspect, vanishX, yaw, pitch) {
+  const f = FOCAL;
   const [sy, cy, sp, cp] = [Math.sin(yaw), Math.cos(yaw), Math.sin(pitch), Math.cos(pitch)];
-  const centerY = 0.25;
   const [near, far] = [0.5, 20];
   const a = (far + near) / (near - far);
   const b = (2 * far * near) / (near - far);
   // Zeilen der Ansicht: rechts, oben, nach hinten
   const right = [cy, 0, -sy, 0];
-  const up = [-sy * sp, cp, -cy * sp, -centerY * cp];
-  const back = [sy * cp, sp, cy * cp, -centerY * sp - f];
+  const up = [-sy * sp, cp, -cy * sp, -CENTER * cp];
+  const back = [sy * cp, sp, cy * cp, -CENTER * sp - f];
   const matrix = new Float32Array(16);
   for (let column = 0; column < 4; column++) {
-    matrix[column * 4] = (f / aspect) * right[column];
-    matrix[column * 4 + 1] = f * up[column];
+    matrix[column * 4] = ((ZOOM * f) / aspect) * right[column] - vanishX * back[column];
+    matrix[column * 4 + 1] = ZOOM * f * up[column] - RAISE * back[column];
     matrix[column * 4 + 2] = a * back[column] + (column === 3 ? b : 0);
     matrix[column * 4 + 3] = -back[column];
   }
@@ -127,7 +132,6 @@ function readColor(element, name) {
 function createScene(stage, list) {
   const link = stage.querySelector("a");
   const tip = stage.querySelector(".tip");
-  const tipText = tip.querySelector("span");
   const canvas = document.createElement("canvas");
   const gl = canvas.getContext("webgl2", { antialias: true, alpha: false });
   if (!gl) throw new Error("WebGL 2 fehlt");
@@ -157,9 +161,9 @@ function createScene(stage, list) {
 
   const rows = items.map((item, index) => {
     const peaks = toPeaks(profiles[index], highest);
-    const xs = [-5];
+    const xs = [-9];
     for (let i = 0; i <= SAMPLES; i++) xs.push((i / SAMPLES) * 2 - 1);
-    xs.push(5);
+    xs.push(9);
     const heights = xs.map((x) => (Math.abs(x) > 1 ? 0 : heightAt(peaks, (x + 1) / 2) * PEAK));
 
     const mesh = [];
@@ -171,7 +175,7 @@ function createScene(stage, list) {
       strip.push(x, heights[i], 1, x, heights[i], -1);
     });
     // Nachbarpunkte an den Enden, damit jeder Punkt eine Richtung hat
-    const padded = [-6, 0, 1, -6, 0, -1, ...strip, 6, 0, 1, 6, 0, -1];
+    const padded = [-10, 0, 1, -10, 0, -1, ...strip, 10, 0, 1, 10, 0, -1];
 
     const meshArray = gl.createVertexArray();
     gl.bindVertexArray(meshArray);
@@ -192,7 +196,11 @@ function createScene(stage, list) {
     gl.bindVertexArray(null);
 
     const anchor = item.querySelector("h2 a");
-    return { item, xs, heights, meshArray, lineArray, title: anchor.textContent, href: anchor.href, slot: index, glow: 0 };
+    const title = document.createElement("span");
+    title.className = "title";
+    title.textContent = anchor.textContent;
+    stage.append(title);
+    return { item, xs, heights, meshArray, lineArray, title, href: anchor.href, slot: index, glow: 0, lineY: 0 };
   });
 
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -201,8 +209,11 @@ function createScene(stage, list) {
   const view = { yaw: 0, pitch: 0, focus: 0, intro: 0 };
   const tag = { x: 0, y: 0, shown: false };
   let size = { width: 1, height: 1, ratio: 1 };
-  let camera = cameraMatrix(1, 0, PITCH);
-  let halfWidth = 1;
+  let camera;
+  let vanishX = 0;
+  let halfWidth = 1; // halbe Breite der Wellen und ihr Abstand vom Fluchtpunkt
+  let shift = 0;
+  let margin = 0; // linker Rand, auf dem auch der Name in der Kopfleiste steht
   let active = null;
   let frame = 0;
   let last = 0;
@@ -210,8 +221,9 @@ function createScene(stage, list) {
   const rowZ = (row) => (row.slot - (rows.length - 1) / 2) * spacing;
   const rowScale = (row) => view.intro * (1 + (LIFT - 1) * row.glow);
 
-  function project(x, y, z) {
+  function project(position, y, z) {
     const m = camera;
+    const x = position * halfWidth + shift;
     const w = m[3] * x + m[7] * y + m[11] * z + m[15];
     return [
       (((m[0] * x + m[4] * y + m[8] * z + m[12]) / w + 1) / 2) * size.width,
@@ -226,17 +238,23 @@ function createScene(stage, list) {
     let high = row.xs.length - 1;
     while (high - low > 1) {
       const middle = (low + high) >> 1;
-      if (project(row.xs[middle] * halfWidth, row.heights[middle] * scale, z)[0] < px) low = middle;
+      if (project(row.xs[middle], row.heights[middle] * scale, z)[0] < px) low = middle;
       else high = middle;
     }
-    const a = project(row.xs[low] * halfWidth, row.heights[low] * scale, z);
-    const b = project(row.xs[high] * halfWidth, row.heights[high] * scale, z);
+    const a = project(row.xs[low], row.heights[low] * scale, z);
+    const b = project(row.xs[high], row.heights[high] * scale, z);
     return a[1] + (b[1] - a[1]) * Math.min(Math.max((px - a[0]) / (b[0] - a[0] || 1), 0), 1);
+  }
+
+  function onTitle({ title, lineY }) {
+    const right = margin + title.offsetWidth;
+    return pointer.x >= margin && pointer.x <= right && pointer.y <= lineY && pointer.y >= lineY - title.offsetHeight;
   }
 
   /** Nächste sichtbare Linie. Rechnet mit den Ruhehöhen, damit das Anheben die Auswahl nicht verschiebt. */
   function pick() {
     if (!pointer.inside) return null;
+    if (active && onTitle(active)) return active;
     let horizon = Infinity;
     let best = null;
     let bestDistance = REACH;
@@ -253,13 +271,18 @@ function createScene(stage, list) {
   function select(row) {
     if (row === active) return;
     active = row;
-    if (row) {
-      link.href = row.href;
-      tipText.textContent = row.title;
-    } else {
-      link.removeAttribute("href");
-    }
+    if (row) link.href = row.href;
+    else link.removeAttribute("href");
     tip.classList.toggle("shown", Boolean(row));
+  }
+
+  /** Titel stehen links auf ihrer Linie und blenden mit dem Leuchten ein und aus. */
+  function placeTitles() {
+    for (const row of rows) {
+      row.lineY = crestAt(row, margin, rowScale(row));
+      row.title.style.opacity = row.glow.toFixed(3);
+      row.title.style.transform = `translate(${(margin - 10 * (1 - row.glow)).toFixed(2)}px, ${row.lineY.toFixed(2)}px) translateY(calc(-100% - 2px))`;
+    }
   }
 
   function placeTip(follow) {
@@ -272,11 +295,7 @@ function createScene(stage, list) {
     tag.x += (pointer.x - tag.x) * follow;
     // Der Punkt klebt an der Linie, nur beim Wechsel zu einer anderen gleitet er hinüber
     tag.y += (y - tag.y) * follow;
-    const half = tipText.offsetWidth / 2 + 12;
-    const shift = Math.min(Math.max(tag.x, half), size.width - half) - tag.x;
-    const drop = Math.max(tipText.offsetHeight + 22 - tag.y, 0);
     tip.style.transform = `translate(${tag.x.toFixed(2)}px, ${tag.y.toFixed(2)}px)`;
-    tipText.style.transform = `translate(calc(-50% + ${shift.toFixed(2)}px), ${drop.toFixed(2)}px)`;
     return Math.abs(pointer.x - tag.x) + Math.abs(y - tag.y) > 0.1;
   }
 
@@ -293,6 +312,7 @@ function createScene(stage, list) {
     let u = surface.uniforms;
     gl.uniformMatrix4fv(u.camera, false, camera);
     gl.uniform1f(u.halfWidth, halfWidth);
+    gl.uniform1f(u.shift, shift);
     gl.uniform1f(u.halfDepth, spacing / 2);
     gl.uniform3fv(u.ground, ground);
     gl.uniform3fv(u.light, light);
@@ -313,6 +333,7 @@ function createScene(stage, list) {
     gl.uniformMatrix4fv(u.camera, false, camera);
     gl.uniform2f(u.resolution, canvas.width, canvas.height);
     gl.uniform1f(u.halfWidth, halfWidth);
+    gl.uniform1f(u.shift, shift);
     gl.uniform3fv(u.light, light);
     const stroke = (row, radius, alpha, soft) => {
       gl.uniform1f(u.radius, radius * size.ratio);
@@ -348,7 +369,7 @@ function createScene(stage, list) {
     approach(view, "yaw", tilt ? (pointer.x / size.width - 0.5) * -0.2 : 0, 4);
     approach(view, "pitch", tilt ? (pointer.y / size.height - 0.5) * 0.07 : 0, 4);
     approach(view, "intro", 1, 3.2);
-    camera = cameraMatrix(size.width / size.height, view.yaw, PITCH + view.pitch);
+    camera = cameraMatrix(size.width / size.height, vanishX, view.yaw, PITCH + view.pitch);
 
     select(pick());
     approach(view, "focus", active ? 1 : 0, 9);
@@ -357,6 +378,7 @@ function createScene(stage, list) {
       approach(row, "glow", row === active ? 1 : 0, row === active ? 13 : 8);
       approach(row, "slot", order.indexOf(row.item), 6);
     }
+    placeTitles();
     if (placeTip(ease(24))) moving = true;
     draw();
 
@@ -382,19 +404,8 @@ function createScene(stage, list) {
   link.addEventListener("pointerdown", (event) => {
     const before = active;
     track(event);
-    const box = tipText.getBoundingClientRect();
-    const onTip =
-      before && event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
-    if (event.pointerType === "mouse") {
-      select(pick());
-      opens = true;
-    } else if (onTip) {
-      pointer.y = tag.y; // Tipp auf den Titel gilt für das schon gewählte Projekt
-      opens = true;
-    } else {
-      select(pick());
-      opens = active === before;
-    }
+    select(pick());
+    opens = event.pointerType === "mouse" || active === before;
   });
   link.addEventListener("click", (event) => {
     if (!opens) event.preventDefault();
@@ -410,12 +421,28 @@ function createScene(stage, list) {
   // Zurück aus dem Verlauf: nichts soll noch markiert sein
   addEventListener("pageshow", (event) => event.persisted && leave());
 
+  /** Verteilt die Breite: links Platz für die Titel, rechts davon die Wellen. */
+  function arrange() {
+    margin = Math.max(20, (size.width - 1152) / 2);
+    const widest = Math.max(...rows.map((row) => row.title.offsetWidth));
+    const left = margin + Math.min(widest * 0.6, size.width * 0.16);
+    const right = size.width - margin;
+    // Vorne macht die Perspektive die Wellen breiter; ein wenig dürfen sie in den Rand ragen
+    const distance = (z) => FOCAL + CENTER * Math.sin(PITCH) - z * Math.cos(PITCH);
+    const waves = ((right - left) * distance(DEPTH / 4)) / distance(0);
+    vanishX = ((left + VANISH * (right - left)) / size.width) * 2 - 1;
+    // Die Wellen selbst beginnen erst bei 8 % des Profils und enden bei 92 %
+    const unit = (2 * distance(0)) / (ZOOM * FOCAL * size.height);
+    halfWidth = (waves / 0.84 / 2) * unit;
+    shift = (1 - 2 * (0.08 + VANISH * 0.84)) * halfWidth;
+  }
+
   new ResizeObserver(() => {
     const ratio = Math.min(devicePixelRatio, 2);
     size = { width: link.clientWidth, height: link.clientHeight, ratio };
     canvas.width = Math.round(size.width * ratio);
     canvas.height = Math.round(size.height * ratio);
-    halfWidth = Math.min((size.width / size.height) * 0.92, 4.2);
+    arrange();
     if (calm.matches) view.intro = 1;
     request();
   }).observe(link);
@@ -432,7 +459,7 @@ function createScene(stage, list) {
 function showStill(stage) {
   stage.insertAdjacentHTML("beforeend", stage.querySelector("noscript").textContent);
   stage.querySelector("a").remove();
-  stage.querySelector(".tip").remove();
+  stage.querySelectorAll(".tip, .title").forEach((element) => element.remove());
 }
 
 const stage = document.querySelector(".stage");

@@ -121,7 +121,7 @@ ${head({
   <!-- 3D-Szene aus ridges.js. Für Tastatur und Screenreader führt die Liste darunter zu denselben Projekten. -->
   <div class="stage" aria-hidden="true">
     <a tabindex="-1"></a>
-    <p class="tip"><span></span></p>
+    <span class="tip"></span>
     <noscript>${ridges(sorted, peak)}</noscript>
   </div>
 
