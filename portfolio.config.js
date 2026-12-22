@@ -90,6 +90,7 @@ export default {
       description: "Website einer Physiotherapie-Praxis in Innsbruck mit Hausbesuchen.",
       url: "https://physioantoniascheiber.at/",
       image: "physio.jpg",
+      video: "physio.mp4",
     },
     {
       show: true,
@@ -98,6 +99,7 @@ export default {
       description: "Zweisprachige Website (Italienisch und Englisch) einer Psychotherapeutin in Monza.",
       url: "https://lidiasimonettapsicoterapeuta.it/",
       image: "psicoterapia.jpg",
+      video: "psicoterapia.mp4",
     },
     {
       show: true,
@@ -118,6 +120,7 @@ export default {
         "Website für maßstabsgetreue 3D-Nachbildungen von Knochen, gedruckt nach den eigenen CT-Aufnahmen. Mit drehbaren 3D-Modellen, auf Deutsch und Englisch.",
       url: "https://knochenwerk.at/",
       image: "knochenwerk.jpg",
+      video: "knochenwerk.mp4",
     },
 
     // Öffentlich, aber ohne GitHub-Pages-Deployment. Zum Anzeigen show auf true setzen.
