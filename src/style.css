@@ -222,7 +222,6 @@ ol {
 }
 
 .shot img,
-.shot video,
 .shot svg {
   display: block;
   width: 100%;
@@ -250,6 +249,18 @@ ol {
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+/* Drehbare Modelle. models.js übernimmt die Hintergrundfarbe für Wand und Boden. */
+.shot canvas[data-live="wall-art"] {
+  background: #d6d0c7;
+}
+
+/* Liegt genau zwischen Kopfleiste und Knöpfen der App im Standbild */
+.shot canvas[data-live="viewer"] {
+  top: 17.2%;
+  height: 65.4%;
+  background: #eff0f4;
 }
 
 /* 3D-Landschaft im Kleinen, liegt über ihrem Standbild */

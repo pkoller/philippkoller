@@ -58,12 +58,11 @@ test("Impressum und Datenschutz sind verlinkt und nennen den Kontakt", () => {
   }
 });
 
-test("Vorschau ist Video, live gezeichnet oder Bild", () => {
+test("Vorschau ist live gezeichnet oder Bild", () => {
   const image = "a.jpg";
-  assert.match(home(project({ image, video: "a.mp4" })), /<video src="shots\/a\.mp4" poster="shots\/a\.jpg"[^>]* muted loop playsinline/);
   assert.match(home(project({ image, live: "joy-division" })), /<img src="shots\/a\.jpg"[^>]*><canvas data-live="joy-division">/);
   assert.match(home(project({ image, live: "joy-division" })), /src="joy-division\.js"/);
-  assert.doesNotMatch(home(project({ image })), /<video|<canvas data-live|joy-division\.js/);
+  assert.doesNotMatch(home(project({ image })), /<canvas data-live|joy-division\.js/);
 });
 
 test("Website zum Scrollen zeigt die lange Aufnahme unter der festen Kopfleiste", () => {
@@ -73,4 +72,10 @@ test("Website zum Scrollen zeigt die lange Aufnahme unter der festen Kopfleiste"
 
 test("Die 3D-Landschaft liegt als Vorschau über ihrem Standbild", () => {
   assert.match(home(project({ image: "a.jpg", live: "landscape" })), /<img src="shots\/a\.jpg"[^>]*><span class="mini" data-live="landscape"><\/span>/);
+});
+
+test("Drehbares Modell liegt als Canvas über seinem Standbild", () => {
+  const html = home(project({ image: "a.jpg", live: "viewer", model: "a.bin" }));
+  assert.match(html, /<img src="shots\/a\.jpg"[^>]*><canvas data-live="viewer" data-model="shots\/a\.bin"><\/canvas>/);
+  assert.match(html, /src="models\.js"/);
 });

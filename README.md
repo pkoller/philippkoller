@@ -15,9 +15,8 @@ Nur öffentliche Repos funktionieren. Der Build lädt sie ohne Anmeldung, damit 
 Die Dateien liegen in `src/shots`, welche ein Projekt zeigt, steht in `portfolio.config.js`:
 
 - `image`: ein Bild, 960 × 600. Auch ein animiertes SVG geht, zum Beispiel `sudoku-helper.svg`.
-- `video`: eine Schleife ohne Ton, 640 × 400, H.264. `image` ist dann das erste Bild davon. [`src/previews.js`](src/previews.js) spielt sie nur ab, solange man sie sieht.
-- `page`: eine lange Aufnahme einer Website, 960 breit. Mit der Maus scrollt man durch, am Handy scrollt nur die Vorschau in der Bildschirmmitte. `image` ist der Anfang der Seite, `top` und `left` halten Kopfleiste und Menü fest.
-- `live`: läuft direkt auf der Seite. `joy-division` ([`src/joy-division.js`](src/joy-division.js)) lässt sich mit der Maus kippen, `landscape` ist die 3D-Landschaft von oben im Kleinen.
+- `page`: eine lange Aufnahme einer Website, 960 breit ([`src/previews.js`](src/previews.js)). Mit der Maus scrollt man durch, am Handy scrollt nur die Vorschau in der Bildschirmmitte. `image` ist der Anfang der Seite, `top` und `left` halten Kopfleiste und Menü fest.
+- `live`: läuft direkt auf der Seite. `joy-division` ([`src/joy-division.js`](src/joy-division.js)) lässt sich mit der Maus kippen, `landscape` ist die 3D-Landschaft von oben im Kleinen. `wall-art` und `viewer` ([`src/models.js`](src/models.js)) zeigen ein 3D-Modell, das man mit der Maus dreht. Die Modelldateien (`model`) schreibt `node scripts/export-models.js`.
 
 Wer im System weniger Bewegung eingestellt hat, sieht Standbilder.
 

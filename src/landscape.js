@@ -4,7 +4,7 @@
 // Dieselbe Landschaft läuft klein noch einmal als Vorschau des Portfolios in der Projektliste.
 
 import { colorOf, createShape, noise, spread } from "./mountains.js";
-import { FOCAL, cameraMatrix, program, readColor, sunMatrix } from "./webgl.js";
+import { FOCAL, cameraMatrix, createShadowMap, program, readColor, sunMatrix } from "./webgl.js";
 
 const CELLS = 128; // Unterteilungen pro Berg und Richtung, bei vielen Projekten weniger
 const SMALL_CELLS = 64; // in der Vorschau
@@ -161,19 +161,7 @@ function createLandscape(stage, link, { small = false } = {}) {
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, GRAIN_SIZE, GRAIN_SIZE, 0, gl.RGBA, gl.UNSIGNED_BYTE, createGrain());
   gl.generateMipmap(gl.TEXTURE_2D);
-  gl.activeTexture(gl.TEXTURE1);
-  const shadowMap = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, shadowMap);
-  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SHADOW_SIZE, SHADOW_SIZE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  const shadowTarget = gl.createFramebuffer();
-  gl.bindFramebuffer(gl.FRAMEBUFFER, shadowTarget);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadowMap, 0);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  const shadows = createShadowMap(gl, SHADOW_SIZE);
   const ground = readColor(header, "backgroundColor");
   const light = readColor(header, "color");
 
@@ -342,7 +330,7 @@ function createLandscape(stage, link, { small = false } = {}) {
     if (state !== shadowsOf) {
       shadowsOf = state;
       sunView = sunMatrix(SUN, [halfWidth, HEIGHT, extent]);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, shadowTarget);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, shadows.target);
       gl.viewport(0, 0, SHADOW_SIZE, SHADOW_SIZE);
       gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.useProgram(casting.result);
@@ -359,7 +347,7 @@ function createLandscape(stage, link, { small = false } = {}) {
     gl.uniformMatrix4fv(u.camera, false, camera);
     gl.uniformMatrix4fv(u.sunView, false, sunView);
     gl.uniform1i(u.grain, 0);
-    gl.uniform1i(u.shadows, 1);
+    gl.uniform1i(u.shadows, shadows.unit);
     gl.uniform3fv(u.sun, SUN);
     gl.uniform3fv(u.ground, ground);
     gl.uniform3fv(u.light, light);

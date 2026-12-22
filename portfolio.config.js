@@ -10,8 +10,6 @@
 //   embed        false = „Seite öffnen“ führt direkt zur url. Sonst lädt das
 //                Projekt unter der Kopfleiste des Portfolios.
 //   image        Vorschaubild aus src/shots (optional, 960 × 600)
-//   video        kurze Schleife ohne Ton aus src/shots (optional, 640 × 400).
-//                image ist dann das Standbild davor.
 //   page         lange Aufnahme einer Website, durch die man mit der Maus scrollt
 //                (optional). image zeigt dann ihren Anfang. top und left sagen,
 //                wie viel Prozent davon oben und links stehen bleiben, zum
@@ -19,6 +17,8 @@
 //   live         Name einer Vorschau, die auf der Seite selbst läuft (optional).
 //                Es gibt "joy-division" (src/joy-division.js) und "landscape",
 //                die 3D-Landschaft aus dem Kopf der Seite (src/landscape.js).
+//                "wall-art" und "viewer" (src/models.js) brauchen dazu ein
+//                model: das 3D-Modell aus src/shots.
 //   ignore       Pfade, die nicht zur Komplexität zählen (optional), z. B.
 //                generierte Dateien. Fremdcode in vendor/, lib/ und
 //                node_modules/ wird immer ausgelassen.
@@ -55,7 +55,8 @@ export default {
         "Öffnet STL- und 3MF-Dateien für den 3D-Druck am Handy oder Computer. Teile lassen sich ausblenden, um in Baugruppen hineinzuschauen.",
       url: "https://pkoller.github.io/Viewer_of_things/",
       image: "viewer-of-things.jpg",
-      video: "viewer-of-things.mp4",
+      live: "viewer",
+      model: "viewer-of-things.bin",
     },
     {
       show: true,
@@ -76,7 +77,8 @@ export default {
         "Wandbilder für den 3D-Druck gestalten: Muster, Formen und Farben wählen, in 3D ansehen und als fertiges Druckpaket herunterladen.",
       url: "https://gen-wallart.pages.dev/",
       image: "wall-art-generator.jpg",
-      video: "wall-art-generator.mp4",
+      live: "wall-art",
+      model: "wall-art-generator.bin",
     },
     {
       show: true,
