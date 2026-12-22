@@ -16,7 +16,7 @@ Nur öffentliche Repos funktionieren. Der Build lädt sie ohne Anmeldung, damit 
 
 | Am Berg | Bedeutung |
 | --- | --- |
-| Höhe | Komplexität |
+| Höhe | Komplexität, ab etwa 65 liegt oben Schnee |
 | Breite | Commits, gedämpft, damit kleine Projekte sichtbar bleiben |
 | Farbe | letzter Commit: gelb ist gerade aktiv, grün etwa sechs Wochen her, blass länger als ein Jahr |
 

@@ -43,6 +43,25 @@ export function cameraMatrix({ aspect, vanishX = 0, yaw, pitch, center, zoom, ra
   return matrix;
 }
 
+/** Blick der Sonne auf einen Kasten (halbe Breite, Höhe, halbe Tiefe), für die Schatten. */
+export function sunMatrix(sun, [x, y, z]) {
+  const length = (v) => Math.hypot(...v);
+  const unit = (v) => v.map((part) => part / length(v));
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const right = unit(cross([0, 1, 0], sun));
+  const axes = [right, cross(sun, right), sun.map((part) => -part)];
+  const corners = [-x, x].flatMap((a) => [0, y].flatMap((b) => [-z, z].map((c) => [a, b, c])));
+  const matrix = new Float32Array(16);
+  axes.forEach((axis, row) => {
+    const values = corners.map((corner) => corner.reduce((sum, part, i) => sum + part * axis[i], 0));
+    const [low, high] = [Math.min(...values), Math.max(...values)];
+    axis.forEach((part, column) => (matrix[column * 4 + row] = (2 * part) / (high - low)));
+    matrix[12 + row] = -(high + low) / (high - low);
+  });
+  matrix[15] = 1;
+  return matrix;
+}
+
 /** Aufgelöste Farbe einer CSS-Eigenschaft als Anteile von Rot, Grün und Blau. */
 export function readColor(element, property) {
   return getComputedStyle(element)[property].match(/[\d.]+/g).slice(0, 3).map((value) => value / 255);

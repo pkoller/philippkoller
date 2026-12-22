@@ -143,7 +143,7 @@ ${head({
     <h2>So entsteht die Komplexität</h2>
     <p>Gezählt wird, wie oft sich der Code verzweigt, also jede Bedingung, jede Schleife und jede Fehlerbehandlung. Dazu kommen die Zahl der Dateien und der Sprachen. Fremde Bibliotheken zählen nicht mit. Die Skala ist logarithmisch und reicht bis 100.</p>
     <h2>Was die Berge zeigen</h2>
-    <p>Jedes Projekt ist ein Berg. Je höher er ist, desto komplexer ist der Code, und je breiter, desto mehr Commits stecken darin. Gelbe Berge haben sich gerade erst verändert. Liegt die letzte Änderung länger zurück, werden sie grün und dann blass, bleiben aber gleich groß.</p>
+    <p>Jedes Projekt ist ein Berg. Je höher er ist, desto komplexer ist der Code, und je breiter, desto mehr Commits stecken darin. Gelbe Berge haben sich gerade erst verändert. Liegt die letzte Änderung länger zurück, werden sie grün und dann blass, bleiben aber gleich groß. Schnee liegt nur auf den komplexesten Projekten.</p>
     <p>Zahlen vom <time datetime="${builtAt.toISOString()}">${day.format(builtAt)}</time>.</p>
   </footer>
 </body>
