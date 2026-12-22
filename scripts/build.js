@@ -56,8 +56,8 @@ async function build() {
       .filter((project) => project.image)
       .map(({ image }) => cp(join(root, "src/shots", image), join(dist, "shots", image))),
     writeFile(join(dist, "index.html"), renderPage({ config, projects, builtAt })),
-    writeFile(join(dist, "impressum.html"), renderLegalPage({ config, title: "Impressum", content: imprint(config) })),
-    writeFile(join(dist, "datenschutz.html"), renderLegalPage({ config, title: "Datenschutz", content: privacy(config) })),
+    writeFile(join(dist, "impressum.html"), renderLegalPage({ config, projects, title: "Impressum", content: imprint(config), builtAt })),
+    writeFile(join(dist, "datenschutz.html"), renderLegalPage({ config, projects, title: "Datenschutz", content: privacy(config), builtAt })),
     ...projects
       .filter(isEmbedded)
       .map((project) => writeFile(join(dist, projectFile(project)), renderProjectPage({ config, projects, project, builtAt }))),

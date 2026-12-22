@@ -186,7 +186,7 @@ ${head({
 }
 
 /** Impressum und Datenschutz: dieselbe Kopfleiste, darunter nur Text. */
-export function renderLegalPage({ config, title, content }) {
+export function renderLegalPage({ config, projects, title, content, builtAt }) {
   return `<!doctype html>
 <html lang="de">
 ${head({
@@ -204,6 +204,7 @@ ${head({
       <p class="wide">${esc(config.name)}</p>
       <h1>${esc(title)}</h1>
     </div>
+    ${mountainRange(byScore(projects), builtAt, "lines wide")}
   </header>
   <main class="wrap legal">${content}
   </main>

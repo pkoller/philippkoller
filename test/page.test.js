@@ -50,7 +50,8 @@ test("Impressum und Datenschutz sind verlinkt und nennen den Kontakt", () => {
   for (const page of ["impressum", "datenschutz"]) assert.match(html, new RegExp(`<a href="${page}">`));
   const contact = { address: ["Weg 1", "1010 Wien"], email: "a@example.com", phone: "+43 1 234" };
   for (const text of [imprint, privacy]) {
-    const legal = renderLegalPage({ config, title: "Titel", content: text({ ...config, contact }) });
+    const legal = renderLegalPage({ config, projects: [project()], title: "Titel", content: text({ ...config, contact }), builtAt: new Date("2026-12-22") });
+    assert.match(legal, /<svg class="lines wide"/);
     assert.match(legal, /Weg 1/);
     assert.match(legal, /href="mailto:a@example\.com"/);
     assert.doesNotMatch(legal, /undefined/);
