@@ -11,8 +11,8 @@ const LIFT = 1.1; // so viel höher wird der gewählte Berg
 const ROW_GAP = 0.8; // Abstand der Reihen in die Tiefe
 const PITCH = 0.42;
 const CENTER = 0.4; // Höhe, auf die die Kamera schaut
-const ZOOM = 1;
-const RAISE = -0.1; // rückt alles nach unten, damit über den Gipfeln Platz für die Namen ist
+const ZOOM = 1.13;
+const RAISE = 0.02; // rückt alles nach oben, knapp unter die Kopfleiste
 const SUN = [-0.62, 0.6, 0.5].map((part, _, all) => part / Math.hypot(...all));
 const SHADOW_SIZE = 1024;
 const GRAIN_SIZE = 256;
@@ -303,10 +303,14 @@ function createLandscape(stage, list) {
   function placeLabels() {
     for (const mountain of mountains) {
       const { label, x, z, glow } = mountain;
-      const [left, top] = project(x, scaleOf(mountain), z);
+      const [summit, top] = project(x, scaleOf(mountain), z);
       const half = label.offsetWidth / 2 + 12;
-      const clampedLeft = Math.max(half, Math.min(size.width - half, left));
       const clampedTop = Math.max(label.offsetHeight + 4, top - 8);
+      // Reicht der Platz über dem Gipfel nicht, rückt der Name daneben. Gerechnet mit der vollen Höhe, damit er nicht wandert.
+      const missing = label.offsetHeight + 4 - (project(x, mountain.height * LIFT, z)[1] - 8);
+      const aside = missing > 0 ? half + 0.6 * missing : 0;
+      const left = summit + aside + half > size.width ? summit - aside : summit + aside;
+      const clampedLeft = Math.max(half, Math.min(size.width - half, left));
       label.style.opacity = glow.toFixed(3);
       label.style.transform = `translate(${clampedLeft.toFixed(2)}px, ${(clampedTop + 8 * (1 - glow)).toFixed(2)}px) translate(-50%, -100%)`;
     }
@@ -384,7 +388,8 @@ function createLandscape(stage, list) {
       else moving = true;
     };
 
-    const tilt = pointer.inside && !calm.matches;
+    // Nach einem Tipp kippt nichts, sonst läge der Finger plötzlich über dem Nachbarberg
+    const tilt = pointer.inside && pointer.hovers && !calm.matches;
     approach(view, "yaw", tilt ? (pointer.x / size.width - 0.5) * -0.22 : 0, 4);
     approach(view, "pitch", tilt ? (pointer.y / size.height - 0.5) * 0.08 : 0, 4);
     approach(view, "intro", 1, 3.2);
@@ -441,6 +446,7 @@ function createLandscape(stage, list) {
     pointer.x = event.clientX - box.left;
     pointer.y = event.clientY - box.top;
     pointer.inside = true;
+    pointer.hovers = event.pointerType === "mouse";
     request();
   }
   const leave = () => {

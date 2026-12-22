@@ -22,6 +22,10 @@ Nur öffentliche Repos funktionieren. Der Build lädt sie ohne Anmeldung, damit 
 
 Ohne WebGL 2 erscheint dieselbe Bergkette als einfaches Linienbild.
 
+## Impressum und Datenschutz
+
+Name, Adresse und Kontakt stehen in `portfolio.config.js`, die Texte in [`scripts/legal.js`](scripts/legal.js). Speichert die Seite künftig etwas im Browser oder lädt etwas von Dritten, muss der Datenschutztext angepasst werden.
+
 ## Bauen und ansehen
 
 ```bash

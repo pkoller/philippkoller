@@ -21,6 +21,13 @@ export default {
   // Beide Domains zeigen dieselbe Seite. Suchmaschinen bekommen diese als Hauptadresse:
   canonicalUrl: "https://philippkoller.at/",
 
+  // Steht im Impressum und in der Datenschutzerklärung
+  contact: {
+    address: ["Blasius-Hueber-Straße 16", "6020 Innsbruck", "Österreich"],
+    email: "info@knochenwerk.at",
+    phone: "+43 664 1103661",
+  },
+
   projects: [
     {
       show: true,
@@ -93,6 +100,16 @@ export default {
         "Diese Seite. Sie zeigt ausgewählte GitHub-Projekte und misst bei jedem Build, wie komplex ihr Code ist.",
       image: "portfolio.jpg",
       ignore: ["src/pk-ui.css"], // Kopie aus dem Repo pk-ui
+    },
+
+    {
+      show: true,
+      repo: "KnochenWerk",
+      title: "Knochenwerk",
+      description:
+        "Website für maßstabsgetreue 3D-Nachbildungen von Knochen, gedruckt nach den eigenen CT-Aufnahmen. Mit drehbaren 3D-Modellen, auf Deutsch und Englisch.",
+      url: "https://knochenwerk.at/",
+      image: "knochenwerk.jpg",
     },
 
     // Öffentlich, aber ohne GitHub-Pages-Deployment. Zum Anzeigen show auf true setzen.

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { renderPage, renderProjectPage } from "../scripts/page.js";
+import { imprint, privacy } from "../scripts/legal.js";
+import { renderLegalPage, renderPage, renderProjectPage } from "../scripts/page.js";
 
 const config = { name: "Test", githubUser: "user", canonicalUrl: "https://example.com/" };
 const stats = { score: 50, commits: 3, updated: 1781000000, decisions: 4, files: 1 };
@@ -42,4 +43,16 @@ test("Startseite liefert der Landschaft ihre Werte und ein Ersatzbild", () => {
   const html = home(project());
   assert.match(html, /data-fresh="0\.\d{3}"/);
   assert.match(html, /<noscript><svg class="lines"/);
+});
+
+test("Impressum und Datenschutz sind verlinkt und nennen den Kontakt", () => {
+  const html = home(project());
+  for (const page of ["impressum", "datenschutz"]) assert.match(html, new RegExp(`<a href="${page}">`));
+  const contact = { address: ["Weg 1", "1010 Wien"], email: "a@example.com", phone: "+43 1 234" };
+  for (const text of [imprint, privacy]) {
+    const legal = renderLegalPage({ config, title: "Titel", content: text({ ...config, contact }) });
+    assert.match(legal, /Weg 1/);
+    assert.match(legal, /href="mailto:a@example\.com"/);
+    assert.doesNotMatch(legal, /undefined/);
+  }
 });

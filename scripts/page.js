@@ -3,10 +3,11 @@
 import { COLORS, colorOf, createShape, freshness, spread } from "../src/mountains.js";
 
 const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
-const esc = (text) => String(text).replace(/[&<>"]/g, (char) => ESCAPES[char]);
+export const esc = (text) => String(text).replace(/[&<>"]/g, (char) => ESCAPES[char]);
+
+const ARROW = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>`;
 
 const number = new Intl.NumberFormat("de-AT");
-const day = new Intl.DateTimeFormat("de-AT", { dateStyle: "medium", timeZone: "Europe/Vienna" });
 
 const rgb = (color) => `rgb(${color.join(" ")})`;
 const freshOf = ({ stats }, builtAt) => freshness(stats.updated, builtAt / 1000);
@@ -140,11 +141,9 @@ ${head({
   </main>
 
   <footer class="wrap">
-    <h2>So entsteht die Komplexität</h2>
-    <p>Gezählt wird, wie oft sich der Code verzweigt, also jede Bedingung, jede Schleife und jede Fehlerbehandlung. Dazu kommen die Zahl der Dateien und der Sprachen. Fremde Bibliotheken zählen nicht mit. Die Skala ist logarithmisch und reicht bis 100.</p>
     <h2>Was die Berge zeigen</h2>
-    <p>Jedes Projekt ist ein Berg. Je höher er ist, desto komplexer ist der Code, und je breiter, desto mehr Commits stecken darin. Gelbe Berge haben sich gerade erst verändert. Liegt die letzte Änderung länger zurück, werden sie grün und dann blass, bleiben aber gleich groß. Schnee liegt nur auf den komplexesten Projekten.</p>
-    <p>Zahlen vom <time datetime="${builtAt.toISOString()}">${day.format(builtAt)}</time>.</p>
+    <p>Jedes Projekt ist ein Berg. Je höher er ist, desto größer ist das Projekt. Je breiter er ist, desto mehr Commits stecken darin.</p>
+    <p class="links"><a href="impressum">Impressum</a> <a href="datenschutz">Datenschutz</a></p>
   </footer>
 </body>
 </html>
@@ -165,7 +164,7 @@ ${head({
 <body class="pk-page framed">
   <header class="pk-header">
     <a class="pk-button" href="./#${esc(slug(project))}">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      ${ARROW}
       Portfolio
     </a>
     <div class="name">
@@ -181,6 +180,36 @@ ${head({
     <p>${esc(project.title)} wird geladen …</p>
     <iframe src="${esc(project.url)}" title="${esc(project.title)}" allow="clipboard-write; fullscreen" onload="this.classList.add('loaded')"></iframe>
   </main>
+</body>
+</html>
+`;
+}
+
+/** Impressum und Datenschutz: dieselbe Kopfleiste, darunter nur Text. */
+export function renderLegalPage({ config, title, content }) {
+  return `<!doctype html>
+<html lang="de">
+${head({
+    title: `${title} – ${config.name}`,
+    extra: `  <meta name="robots" content="noindex">`,
+  })}
+</head>
+<body class="pk-page">
+  <header class="pk-header">
+    <a class="pk-button" href="./">
+      ${ARROW}
+      Portfolio
+    </a>
+    <div class="name">
+      <p class="wide">${esc(config.name)}</p>
+      <h1>${esc(title)}</h1>
+    </div>
+  </header>
+  <main class="wrap legal">${content}
+  </main>
+  <footer class="wrap">
+    <p class="links"><a href="impressum">Impressum</a> <a href="datenschutz">Datenschutz</a></p>
+  </footer>
 </body>
 </html>
 `;

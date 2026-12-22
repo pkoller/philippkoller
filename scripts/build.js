@@ -5,7 +5,8 @@ import { cp, mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import config from "../portfolio.config.js";
-import { isEmbedded, projectFile, renderPage, renderProjectPage } from "./page.js";
+import { imprint, privacy } from "./legal.js";
+import { isEmbedded, projectFile, renderLegalPage, renderPage, renderProjectPage } from "./page.js";
 import { collectStats } from "./repos.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -18,8 +19,8 @@ function check(project) {
   if (!/^[\w.-]+$/.test(project.repo)) {
     throw new Error(`portfolio.config.js: "${project.repo}" ist kein gültiger Repo-Name.`);
   }
-  if (project.repo.toLowerCase() === "index") {
-    throw new Error('portfolio.config.js: Ein Repo namens "index" würde die Startseite überschreiben.');
+  if (["index", "impressum", "datenschutz"].includes(project.repo.toLowerCase())) {
+    throw new Error(`portfolio.config.js: Ein Repo namens "${project.repo}" würde eine eigene Seite des Portfolios überschreiben.`);
   }
   if (project.url && !project.url.startsWith("https://")) {
     throw new Error(`portfolio.config.js: Die url von "${project.repo}" muss mit https:// beginnen.`);
@@ -55,6 +56,8 @@ async function build() {
       .filter((project) => project.image)
       .map(({ image }) => cp(join(root, "src/shots", image), join(dist, "shots", image))),
     writeFile(join(dist, "index.html"), renderPage({ config, projects, builtAt })),
+    writeFile(join(dist, "impressum.html"), renderLegalPage({ config, title: "Impressum", content: imprint(config) })),
+    writeFile(join(dist, "datenschutz.html"), renderLegalPage({ config, title: "Datenschutz", content: privacy(config) })),
     ...projects
       .filter(isEmbedded)
       .map((project) => writeFile(join(dist, projectFile(project)), renderProjectPage({ config, projects, project, builtAt }))),
