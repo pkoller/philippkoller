@@ -16,6 +16,7 @@ Die Dateien liegen in `src/shots`, welche ein Projekt zeigt, steht in `portfolio
 
 - `image`: ein Bild, 960 × 600. Auch ein animiertes SVG geht, zum Beispiel `sudoku-helper.svg`.
 - `video`: eine Schleife ohne Ton, 640 × 400, H.264. `image` ist dann das erste Bild davon. [`src/previews.js`](src/previews.js) spielt sie nur ab, solange man sie sieht.
+- `page`: eine lange Aufnahme einer Website, 960 breit. Mit der Maus scrollt man durch, am Handy scrollt nur die Vorschau in der Bildschirmmitte. `image` ist der Anfang der Seite, `top` und `left` halten Kopfleiste und Menü fest.
 - `live`: läuft direkt auf der Seite. Bisher nur `joy-division` ([`src/joy-division.js`](src/joy-division.js)), kippbar mit der Maus.
 
 Wer im System weniger Bewegung eingestellt hat, sieht Standbilder.

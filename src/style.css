@@ -231,6 +231,20 @@ ol {
   object-fit: cover;
 }
 
+/* Website zum Scrollen: Die lange Aufnahme bewegt sich, Kopfleiste und Menü bleiben darüber stehen */
+.shot .long {
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: auto;
+  will-change: transform;
+}
+
+.shot .fixed {
+  position: relative;
+  display: block;
+  clip-path: polygon(0 0, 100% 0, 100% var(--top), var(--left) var(--top), var(--left) 100%, 0 100%);
+}
+
 .shot canvas {
   position: absolute;
   inset: 0;

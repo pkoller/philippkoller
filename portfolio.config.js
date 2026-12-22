@@ -12,6 +12,10 @@
 //   image        Vorschaubild aus src/shots (optional, 960 × 600)
 //   video        kurze Schleife ohne Ton aus src/shots (optional, 640 × 400).
 //                image ist dann das Standbild davor.
+//   page         lange Aufnahme einer Website, durch die man mit der Maus scrollt
+//                (optional). image zeigt dann ihren Anfang. top und left sagen,
+//                wie viel Prozent davon oben und links stehen bleiben, zum
+//                Beispiel ein Menü.
 //   live         Name einer Vorschau, die auf der Seite selbst läuft (optional).
 //                Bisher gibt es "joy-division", siehe src/joy-division.js.
 //   ignore       Pfade, die nicht zur Komplexität zählen (optional), z. B.
@@ -90,7 +94,7 @@ export default {
       description: "Website einer Physiotherapie-Praxis in Innsbruck mit Hausbesuchen.",
       url: "https://physioantoniascheiber.at/",
       image: "physio.jpg",
-      video: "physio.mp4",
+      page: { image: "physio-seite.webp", top: 8.7, left: 18.75 },
     },
     {
       show: true,
@@ -99,7 +103,7 @@ export default {
       description: "Zweisprachige Website (Italienisch und Englisch) einer Psychotherapeutin in Monza.",
       url: "https://lidiasimonettapsicoterapeuta.it/",
       image: "psicoterapia.jpg",
-      video: "psicoterapia.mp4",
+      page: { image: "psicoterapia-seite.webp", top: 11.8 },
     },
     {
       show: true,
@@ -120,7 +124,7 @@ export default {
         "Website für maßstabsgetreue 3D-Nachbildungen von Knochen, gedruckt nach den eigenen CT-Aufnahmen. Mit drehbaren 3D-Modellen, auf Deutsch und Englisch.",
       url: "https://knochenwerk.at/",
       image: "knochenwerk.jpg",
-      video: "knochenwerk.mp4",
+      page: { image: "knochenwerk-seite.webp", top: 8.7 },
     },
 
     // Öffentlich, aber ohne GitHub-Pages-Deployment. Zum Anzeigen show auf true setzen.

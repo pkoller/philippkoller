@@ -65,3 +65,8 @@ test("Vorschau ist Video, live gezeichnet oder Bild", () => {
   assert.match(home(project({ image, live: "joy-division" })), /src="joy-division\.js"/);
   assert.doesNotMatch(home(project({ image })), /<video|<canvas data-live|joy-division\.js/);
 });
+
+test("Website zum Scrollen zeigt die lange Aufnahme unter der festen Kopfleiste", () => {
+  const html = home(project({ image: "a.jpg", page: { image: "a-seite.webp", top: 9 } }));
+  assert.match(html, /<img class="long" src="shots\/a-seite\.webp"[^>]*><span class="fixed" style="--top: 9%; --left: 0%"><img src="shots\/a\.jpg"/);
+});

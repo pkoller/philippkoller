@@ -25,12 +25,12 @@ function check(project) {
   if (project.url && !project.url.startsWith("https://")) {
     throw new Error(`portfolio.config.js: Die url von "${project.repo}" muss mit https:// beginnen.`);
   }
-  for (const file of [project.image, project.video]) {
+  for (const file of [project.image, project.video, project.page?.image]) {
     if (file && !existsSync(join(root, "src/shots", file))) {
       throw new Error(`portfolio.config.js: Die Datei src/shots/${file} gibt es nicht.`);
     }
   }
-  if ((project.video || project.live) && !project.image) {
+  if ((project.video || project.page || project.live) && !project.image) {
     throw new Error(`portfolio.config.js: Bei "${project.repo}" fehlt "image", das Standbild zur Vorschau.`);
   }
 }
@@ -58,7 +58,7 @@ async function build() {
   await Promise.all([
     ...["pk-ui.css", "style.css", "sort.js", "mountains.js", "webgl.js", "landscape.js", "previews.js", "joy-division.js", "icon.svg"].map((file) => cp(join(root, "src", file), join(dist, file))),
     ...shown
-      .flatMap(({ image, video }) => [image, video])
+      .flatMap(({ image, video, page }) => [image, video, page?.image])
       .filter(Boolean)
       .map((file) => cp(join(root, "src/shots", file), join(dist, "shots", file))),
     writeFile(join(dist, "index.html"), renderPage({ config, projects, builtAt })),

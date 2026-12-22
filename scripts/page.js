@@ -65,7 +65,7 @@ ${extra}
   <link rel="stylesheet" href="style.css">`;
 }
 
-/** Vorschau eines Projekts: Video, live gezeichnet, Bild oder sein Berg. */
+/** Vorschau eines Projekts: Video, Website zum Scrollen, live gezeichnet, Bild oder sein Berg. */
 function preview(project, builtAt) {
   if (!project.image) {
     return `<svg viewBox="0 0 240 150" aria-hidden="true">${outline(project, builtAt, { center: 120, radius: 130, baseline: 130, height: 110 })}</svg>`;
@@ -75,6 +75,10 @@ function preview(project, builtAt) {
     return `<video src="shots/${esc(project.video)}" poster="${image}" width="640" height="400" muted loop playsinline disablepictureinpicture preload="none"></video>`;
   }
   const picture = `<img src="${image}" width="960" height="600" alt="" loading="lazy">`;
+  if (project.page) {
+    const { image: long, top = 0, left = 0 } = project.page;
+    return `<img class="long" src="shots/${esc(long)}" alt="" loading="lazy"><span class="fixed" style="--top: ${top}%; --left: ${left}%">${picture}</span>`;
+  }
   return project.live ? `${picture}<canvas data-live="${esc(project.live)}"></canvas>` : picture;
 }
 
