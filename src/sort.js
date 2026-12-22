@@ -9,6 +9,7 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const ORDER_TEXT = {
   complexity: ["komplexeste zuerst", "einfachste zuerst"],
   commits: ["meiste Commits zuerst", "wenigste Commits zuerst"],
+  updated: ["zuletzt geänderte zuerst", "am längsten unveränderte zuerst"],
 };
 
 let current = { key: "complexity", ascending: false };

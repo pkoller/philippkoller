@@ -75,7 +75,7 @@ function projectItem(project, config, timeline) {
     : `<svg viewBox="0 0 240 150" aria-hidden="true"><path transform="translate(0 55)" d="${line}"/></svg>`;
 
   return `
-      <li class="project" id="${esc(slug(project))}" data-complexity="${stats.score}" data-commits="${stats.commits}" data-history="${history}">
+      <li class="project" id="${esc(slug(project))}" data-complexity="${stats.score}" data-commits="${stats.commits}" data-updated="${stats.updated}" data-history="${history}">
         <a class="shot" href="${esc(main)}" tabindex="-1" aria-hidden="true">${image}</a>
         <div class="about">
           <h2><a href="${esc(main)}">${esc(project.title)}</a></h2>
@@ -138,6 +138,7 @@ ${head({
       <span aria-hidden="true">Sortieren nach</span>
       <button type="button" class="pk-button small" data-sort="complexity" aria-pressed="true">Komplexität</button>
       <button type="button" class="pk-button small" data-sort="commits" aria-pressed="false">Commits</button>
+      <button type="button" class="pk-button small" data-sort="updated" aria-pressed="false">Zuletzt geändert</button>
     </div>
     <p class="sr-only" role="status" id="sort-status"></p>
     <ol class="projects" data-sorted="complexity">${sorted.map((project) => projectItem(project, config, timeline)).join("")}

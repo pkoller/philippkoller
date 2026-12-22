@@ -40,8 +40,9 @@ async function checkout(user, repo, cacheDir) {
 
 export async function collectStats({ user, repo, ignore, cacheDir }) {
   const dir = await checkout(user, repo, cacheDir);
-  const [commits, tree, history] = await Promise.all([
+  const [commits, updated, tree, history] = await Promise.all([
     git(["rev-list", "--count", "HEAD"], dir),
+    git(["log", "-1", "--format=%ct"], dir), // Zeitpunkt des letzten Commits in Sekunden
     git(["ls-files", "-z"], dir),
     collectHistory({ dir, git, ignore }),
   ]);
@@ -53,5 +54,5 @@ export async function collectStats({ user, repo, ignore, cacheDir }) {
     if ((await stat(file)).isFile()) files.push({ path, source: await readFile(file, "utf8") });
   }
 
-  return { commits: Number(commits), history, ...analyze(files) };
+  return { commits: Number(commits), updated: Number(updated), history, ...analyze(files) };
 }

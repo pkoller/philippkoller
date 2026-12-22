@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { renderPage, renderProjectPage } from "../scripts/page.js";
 
 const config = { name: "Test", githubUser: "user", canonicalUrl: "https://example.com/" };
-const stats = { score: 50, commits: 3, decisions: 4, files: 1, history: [{ day: "2026-06-09", effort: 4.5, score: 50 }] };
+const stats = { score: 50, commits: 3, updated: 1781000000, decisions: 4, files: 1, history: [{ day: "2026-06-09", effort: 4.5, score: 50 }] };
 const project = (extra) => ({ repo: "Mein_Repo", title: "A & B", description: "Text", stats, ...extra });
 const home = (item) => renderPage({ config, projects: [item], builtAt: new Date("2026-12-22") });
 
@@ -29,6 +29,13 @@ test("Projektseite lädt das Projekt und führt zum Eintrag zurück", () => {
   assert.match(html, /<iframe src="https:\/\/example\.org\/" title="A &amp; B"/);
   const back = html.match(/href="\.\/#([^"]+)"/)[1];
   assert.match(home(item), new RegExp(`<li class="project" id="${back}"`));
+});
+
+test("jeder Sortier-Button findet seinen Wert am Projekt", () => {
+  const html = home(project());
+  const keys = [...html.matchAll(/data-sort="(\w+)"/g)].map(([, key]) => key);
+  assert.deepEqual(keys, ["complexity", "commits", "updated"]);
+  for (const key of keys) assert.match(html, new RegExp(`<li class="project"[^>]* data-${key}="\\d+"`));
 });
 
 test("Startseite liefert der 3D-Szene den Verlauf und ein Ersatzbild", () => {
