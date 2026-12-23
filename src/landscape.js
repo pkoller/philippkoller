@@ -206,9 +206,6 @@ function createLandscape(stage, link, { small = false } = {}) {
     const label = document.createElement("span");
     label.className = "title";
     label.textContent = item.querySelector("h2").textContent;
-    const facts = document.createElement("small");
-    facts.textContent = `${commits} ${commits === "1" ? "Commit" : "Commits"}`;
-    label.append(facts);
     stage.append(label);
     return {
       item,

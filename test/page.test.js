@@ -39,6 +39,12 @@ test("jeder Sortier-Button findet seinen Wert am Projekt", () => {
   for (const key of keys) assert.match(html, new RegExp(`<li class="project"[^>]* data-${key}="\\d+"`));
 });
 
+test("Die Zahl der Commits bestimmt nur die Berge und steht nicht sichtbar am Projekt", () => {
+  const html = home(project({ stats: { commits: 4711, updated: 1781000000 } }));
+  assert.match(html, /data-commits="4711"/);
+  assert.doesNotMatch(html.replace(/<[^>]*>/g, ""), /4711/);
+});
+
 test("Startseite liefert der Landschaft ihre Werte und ein Ersatzbild", () => {
   const html = home(project());
   assert.match(html, /data-fresh="0\.\d{3}"/);

@@ -35,7 +35,6 @@ function apply() {
   list.append(...items);
   slide(items, before);
   list.dispatchEvent(new Event("sorted"));
-  list.dataset.sorted = key;
   for (const button of buttons) {
     const active = button.dataset.sort === key;
     button.setAttribute("aria-pressed", String(active));

@@ -7,8 +7,6 @@ export const esc = (text) => String(text).replace(/[&<>"]/g, (char) => ESCAPES[c
 
 const ARROW = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>`;
 
-const number = new Intl.NumberFormat("de-AT");
-
 const rgb = (color) => `rgb(${color.join(" ")})`;
 const freshOf = ({ stats }, builtAt) => freshness(stats.updated, builtAt / 1000);
 
@@ -95,12 +93,6 @@ function projectItem(project, config, builtAt) {
           <p>${esc(project.description)}</p>
           <p class="links">${project.url ? `<a href="${esc(main)}">Seite öffnen</a> ` : ""}<a href="${esc(code)}">Code auf GitHub</a></p>
         </div>
-        <dl class="stats">
-          <div class="stat">
-            <dt>Commits</dt>
-            <dd><strong>${number.format(stats.commits)}</strong></dd>
-          </div>
-        </dl>
       </li>`;
 }
 
@@ -145,7 +137,7 @@ ${head({
       <button type="button" class="pk-button small" data-sort="updated" aria-pressed="false">Zuletzt geändert</button>
     </div>
     <p class="sr-only" role="status" id="sort-status"></p>
-    <ol class="projects" data-sorted="commits">${sorted.map((project) => projectItem(project, config, builtAt)).join("")}
+    <ol class="projects">${sorted.map((project) => projectItem(project, config, builtAt)).join("")}
     </ol>
   </main>
 
