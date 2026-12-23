@@ -35,13 +35,10 @@ function mountainRange(projects, builtAt, className = "lines") {
   return `<svg class="${className}" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">${order.join("")}</svg>`;
 }
 
-/** Erklärt unter der Landschaft, was Größe und Farbe bedeuten. */
+/** Erklärt unter der Landschaft, was die Farbe bedeutet. */
 function legend() {
   const stops = COLORS.map(({ at, rgb: color }) => `${rgb(color)} ${at * 100}%`).join(", ");
-  return `<p class="legend wrap">
-      <span>Größe: Commits</span>
-      <span>lange ruhig <i style="background: linear-gradient(to right, ${stops})"></i> gerade aktiv</span>
-    </p>`;
+  return `<p class="legend wrap">gerade aktiv <i style="background: linear-gradient(to left, ${stops})"></i> lange ruhig</p>`;
 }
 
 const byCommits = (projects) => [...projects].sort((a, b) => b.stats.commits - a.stats.commits);

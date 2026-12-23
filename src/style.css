@@ -111,9 +111,6 @@ ol {
 }
 
 .legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.5rem;
   padding-block: 0.375rem 0.625rem;
   color: var(--pk-on-brand-muted);
   font-size: 0.875rem;
