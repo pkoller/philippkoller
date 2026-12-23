@@ -124,15 +124,17 @@ export default {
       image: "knochenwerk.jpg",
       page: { image: "knochenwerk-seite.webp", top: 8.7 },
     },
-
-    // Öffentlich, aber ohne GitHub-Pages-Deployment. Zum Anzeigen show auf true setzen.
     {
-      show: false,
+      show: true,
       repo: "Rotax1992",
       title: "Rotaxis",
       description:
         "3D-Rätsel nach einem Turbo-Pascal-Original von 1992: die sichtbaren Kanten eines gedrehten Körpers nachzeichnen.",
+      url: "https://rotaxis.at/",
+      image: "rotaxis.jpg",
     },
+
+    // Öffentlich, aber ohne laufende Seite. Zum Anzeigen show auf true setzen.
     {
       show: false,
       repo: "myGatricphone",
