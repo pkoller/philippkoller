@@ -119,7 +119,7 @@ export default {
       repo: "KnochenWerk",
       title: "Knochenwerk",
       description:
-        "Website für maßstabsgetreue 3D-Nachbildungen von Knochen, gedruckt nach den eigenen CT-Aufnahmen. Mit drehbaren 3D-Modellen, auf Deutsch und Englisch.",
+        "Website für maßstabsgetreue 3D-Nachbildungen von Knochen, gedruckt nach den eigenen CT-Aufnahmen.",
       url: "https://knochenwerk.at/",
       image: "knochenwerk.jpg",
       page: { image: "knochenwerk-seite.webp", top: 8.7 },
